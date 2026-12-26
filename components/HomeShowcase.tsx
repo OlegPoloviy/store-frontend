@@ -1,5 +1,6 @@
+import { catalogPath, localizePath } from "@/lib/i18n/config";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { ArrowRight, Layers, MessageCircle, Search } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { SupportLink } from "@/components/chat/SupportLink";
@@ -13,7 +14,7 @@ export async function HomeShowcase({ categories, products, latestProducts }: {
   products: Product[];
   latestProducts: Product[];
 }) {
-  const { t } = await getServerTranslation();
+  const { t, locale } = await getServerTranslation();
   const arrivals = (latestProducts.length ? latestProducts : products).slice(0, 8);
   const catalogCategories = categories
     .map((category) => ({
@@ -47,7 +48,7 @@ export async function HomeShowcase({ categories, products, latestProducts }: {
         </div>
       </section>
 
-      <form action="/products" role="search" className="flex items-center gap-2 rounded-2xl border border-border bg-card p-2.5 sm:p-3">
+      <form action={localizePath("/products", locale)} role="search" className="flex items-center gap-2 rounded-2xl border border-border bg-card p-2.5 sm:p-3">
         <Search aria-hidden="true" className="ml-2 size-5 shrink-0 text-muted-foreground" />
         <input type="search" name="q" aria-label={t("Search furniture...")} placeholder={t("Search furniture...")} className="h-10 min-w-0 flex-1 rounded-lg bg-transparent px-2 text-sm outline-ring focus-visible:outline-2" />
         <Button type="submit" className="rounded-xl">{t("Search")}</Button>
@@ -62,7 +63,7 @@ export async function HomeShowcase({ categories, products, latestProducts }: {
               const image = category.categoryImage || category.items.find((item) => item.images?.length)?.images?.[0]?.url;
               return (
                 <li key={category.id}>
-                  <Link href={`/categories/${encodeURIComponent(category.name)}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  <Link href={catalogPath(category)} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-muted">
                       {image ? (
                         <Image src={image} alt="" fill sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 20vw" className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />

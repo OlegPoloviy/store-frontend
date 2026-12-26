@@ -1,12 +1,12 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createInstance } from "i18next";
 import { defaultLocale, isLocale, localeCookie } from "./config";
 import { resources } from "./messages";
 
 export async function getServerTranslation() {
   const cookieStore = await cookies();
-  const candidate = cookieStore.get(localeCookie)?.value;
+  const candidate = (await headers()).get("x-store-locale") ?? cookieStore.get(localeCookie)?.value;
   const locale = isLocale(candidate) ? candidate : defaultLocale;
   const instance = createInstance();
   await instance.init({

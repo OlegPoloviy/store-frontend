@@ -5,10 +5,13 @@ import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { isLocale, localeCookie, type Locale } from "@/lib/i18n/config";
+import { isLocale, localizePath, withoutLocale, storefrontPath, localeCookie, type Locale } from "@/lib/i18n/config";
 
 const languages: { locale: Locale; name: string; code: string }[] = [
   { locale: "en", name: "English", code: "EN" },
+  { locale: "fr", name: "Français", code: "FR" },
+  { locale: "pl", name: "Polski", code: "PL" },
+  { locale: "it", name: "Italiano", code: "IT" },
   { locale: "de", name: "Deutsch", code: "DE" },
 ];
 
@@ -56,6 +59,13 @@ export function LanguageSwitcher({
     triggerRef.current?.focus();
     if (next === locale) return;
     document.cookie = `${localeCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    const path = withoutLocale(window.location.pathname);
+    if (storefrontPath(path)) {
+      const alternate = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${next}"]`);
+      const target = alternate ? new URL(alternate.href).pathname : localizePath(path, next);
+      window.location.assign(target + window.location.search + window.location.hash);
+      return;
+    }
     document.documentElement.lang = next;
     void i18n.changeLanguage(next);
     router.refresh();

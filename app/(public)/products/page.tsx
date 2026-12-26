@@ -1,12 +1,19 @@
+import { staticSeo } from "@/lib/i18n/seo";
+import { translations, withCategories } from "@/lib/i18n/catalog";
 import { ProductsList } from "@/components/ProductsList";
 import { productsApiServer } from "@/lib/api/productApi.server";
 import { Product } from "@/types/product.type";
 import { getServerTranslation } from "@/lib/i18n/server";
 import { productDescriptionText } from "@/lib/util/productDescription";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const metadata = await staticSeo("/products", "All Products", "Discover our complete collection of premium hand-made furniture");
+  return (await searchParams).q ? { ...metadata, robots: { index: false, follow: true } } : metadata;
+}
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const { t } = await getServerTranslation();
+  const { t, locale } = await getServerTranslation();
   const { q } = await searchParams;
   const query = (typeof q === "string" ? q : q?.[0] ?? "").trim();
   let products: Product[] = [];
@@ -16,6 +23,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   } catch (error) {
     console.error("Error fetching products:", error);
   }
+  const catalog = await translations(withCategories(products), locale);
+  products = products.map(item => catalog.product(item, locale));
   if (query) {
     const term = query.toLowerCase();
     products = products.filter((product) => [

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { getServerTranslation } from "@/lib/i18n/server";
-import Link from "next/link";
-import type { Metadata } from "next";
+import Link from "@/components/StoreLink";
+import { staticSeo } from "@/lib/i18n/seo";
 import {
   ArrowRight,
   BadgeCheck,
@@ -18,12 +18,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerTranslation();
-  return {
-    title: t("About Us | Carpathians Furniture"),
-    description: t("Learn about Carpathians Furniture, our material-led approach, sustainable woodworking, and handcrafted furniture made for calm, lasting interiors."),
-  };
+export function generateMetadata() {
+  return staticSeo("/about", "About Us | Carpathians Furniture",
+    "Learn about Carpathians Furniture, our material-led approach, sustainable woodworking, and handcrafted furniture made for calm, lasting interiors.");
 }
 
 const values = [

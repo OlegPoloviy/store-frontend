@@ -1,44 +1,21 @@
-"use client";
-import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { CategoryCard } from "@/components/CategoryCard";
 import { Button } from "@/components/ui/button";
-import { Category } from "@/types/category.type";
-import { categoryApi } from "@/lib/api/category.api";
-import { Loader } from "@/components/Loader";
 import { ArrowRight } from "lucide-react";
+import Link from "@/components/StoreLink";
+import { categoryApiServer } from "@/lib/api/category.api.server";
+import { getServerTranslation } from "@/lib/i18n/server";
+import { translations } from "@/lib/i18n/catalog";
+import { staticSeo } from "@/lib/i18n/seo";
 
-export default function CatalogPage() {
-  const { t } = useTranslation();
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+export function generateMetadata() {
+  return staticSeo("/categories", "All categories", "Browse collections shaped around rooms, rituals and materials");
+}
 
-  useEffect(() => {
-    async function getCategories() {
-      try {
-        setLoading(true);
-        const categoriesData = await categoryApi.getAll();
-        setCategories(categoriesData);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    getCategories();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="relative min-h-screen bg-[#d9d6d1] px-4 py-32 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1760px] rounded-[32px] border border-white/60 bg-[#f7f4ef]/88 p-8 shadow-[0_24px_80px_rgba(70,61,50,0.1)] backdrop-blur">
-          <Loader message="Loading categories..." />
-        </div>
-      </div>
-    );
-  }
+export default async function CatalogPage() {
+  const { t, locale } = await getServerTranslation();
+  const items = await categoryApiServer.getAll();
+  const catalog = await translations(items, locale);
+  const categories = items.map(item => catalog.translated(item, locale) ?? item);
 
   return (
     <div className="min-h-screen bg-[#d9d6d1] px-4 py-32 sm:px-6 lg:px-8">
@@ -52,9 +29,9 @@ export default function CatalogPage() {
 
           <Button
             className="h-12 rounded-full bg-stone-950 px-5 text-white hover:bg-stone-800"
-            onClick={() => router.push("/products")}
-          >{t("View all products")}<ArrowRight className="h-4 w-4" />
-          </Button>
+            asChild
+          ><Link href="/products">{t("View all products")}<ArrowRight className="h-4 w-4" />
+          </Link></Button>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">

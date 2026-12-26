@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import {
   Trash2,
   Clock,

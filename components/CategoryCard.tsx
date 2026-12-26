@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Category } from "@/types/category.type";
-import { useRouter } from "next/navigation";
+import Link from "@/components/StoreLink";
+import { catalogPath } from "@/lib/i18n/config";
 import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { ArrowRight } from "lucide-react";
 
@@ -14,12 +15,12 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category }: CategoryCardProps) {
   const { t } = useTranslation();
-  const router = useRouter();
+
   return (
+    <Link href={catalogPath(category)}>
     <Card
       key={category.id}
       className="group cursor-pointer overflow-hidden rounded-[28px] border border-white/70 bg-white/92 p-0 shadow-[0_18px_50px_rgba(84,72,57,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(84,72,57,0.14)]"
-      onClick={() => router.push(`/categories/${encodeURIComponent(category.name)}`)}
     >
       <CardContent className="p-0">
         <div className="relative mb-0 aspect-[4/3] overflow-hidden bg-[#f0ebe4]">
@@ -71,20 +72,17 @@ export function CategoryCard({ category }: CategoryCardProps) {
           <div className="flex items-center justify-between border-t border-stone-100 pt-4">
             <p className="text-sm font-medium text-stone-500">{t("View collection")}</p>
 
-            <Button
+            <Button asChild
               variant="ghost"
               size="icon"
               className="h-12 w-12 rounded-full bg-[#f3eee7] text-stone-700 hover:bg-[#e6dccf]"
-              onClick={(e) => {
-                e.stopPropagation();
-                router.push(`/categories/${encodeURIComponent(category.name)}`);
-              }}
             >
-              <ArrowRight className="h-4 w-4" />
+              <span><ArrowRight className="h-4 w-4" /></span>
             </Button>
           </div>
         </div>
       </CardContent>
     </Card>
+    </Link>
   );
 }

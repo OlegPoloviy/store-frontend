@@ -1,7 +1,8 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import Link from "next/link";
+import { catalogPath } from "@/lib/i18n/config";
+import Link from "@/components/StoreLink";
 import { Product } from "@/types/product.type";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,7 @@ export function ProductCard({
 
   return (
     <Card className="group h-full overflow-hidden rounded-[28px] border border-white/70 bg-white/92 p-0 shadow-[0_18px_50px_rgba(84,72,57,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(84,72,57,0.14)]">
-      <Link href={`/products/${product.id}`} className="block w-full">
+      <Link href={catalogPath(product)} className="block w-full">
         <div className="relative aspect-[4/3] overflow-hidden bg-[#f0ebe4]">
           {isNewItem && (
             <div className="absolute left-4 top-4 z-10 flex items-center gap-1 rounded-full bg-white/90 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-stone-700 shadow-sm backdrop-blur-sm">
@@ -111,7 +112,7 @@ export function ProductCard({
       <CardContent className="flex flex-1 flex-col p-0">
         <div className="flex flex-1 flex-col gap-4 p-5">
           <Link
-            href={`/products/${product.id}`}
+            href={catalogPath(product)}
             className="flex-1 flex flex-col"
           >
             <div className="flex items-start justify-between gap-3">
@@ -159,7 +160,7 @@ export function ProductCard({
                 size="icon"
                 className="h-12 w-12 rounded-full bg-stone-950 text-white hover:bg-stone-800"
               >
-                <Link href={`/products/${product.id}`}>
+                <Link href={catalogPath(product)}>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>

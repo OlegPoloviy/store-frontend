@@ -9,16 +9,26 @@ const nextConfig: NextConfig = {
       "http://localhost:3001"
     ).replace(/\/$/, "");
 
-    return [
-      {
-        source: "/feeds/google-shopping.xml",
-        destination: `${apiUrl}/feeds/google-shopping.xml`,
-      },
-      {
-        source: "/api/backend/:path*",
-        destination: `${apiUrl}/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/:locale(de|fr|pl|it)", destination: "/" },
+        {
+          source: "/:locale(de|fr|pl|it)/:section(products|categories|about|cart|login|register|user)/:path*",
+          destination: "/:section/:path*",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/feeds/google-shopping.xml",
+          destination: `${apiUrl}/feeds/google-shopping.xml`,
+        },
+        {
+          source: "/api/backend/:path*",
+          destination: `${apiUrl}/:path*`,
+        },
+      ],
+      fallback: [],
+    };
   },
   images: {
     remotePatterns: [
