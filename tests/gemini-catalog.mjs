@@ -1,0 +1,65 @@
+// Node 24. Exercise the actual request builder and validator with no network access.
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { test } from "node:test";
+
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "server-only") return { url: "data:text/javascript,export{}", shortCircuit: true };
+    return next(specifier, context);
+  },
+});
+const { generateCatalogVersion } = await import("../lib/i18n/gemini.ts");
+const { catalogPath } = await import("../lib/i18n/config.ts");
+const { source, translations } = await import("../lib/i18n/catalog.ts");
+const item = { id: "p1", title: "Oak chair", description: "<p>45 cm</p>", features: ["Oak"] };
+const row = source(item);
+const answer = {
+  fields: { title: "Eichenstuhl", description: "<p>45 cm</p>", features: ["Eiche"] },
+  h1: "Stuhl aus Eichenholz", metaTitle: "Eichenstuhl für Ihr Zuhause",
+  metaDescription: "Entdecken Sie den Stuhl aus Eichenholz.", slug: "stuhl-eiche",
+};
+function reply(result) {
+  return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(result) }] } }] });
+}
+
+test("Gemini translation and SEO pipeline", async t => {
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.GEMINI_MODEL = "gemini-3.5-flash-lite";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-key";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.test";
+  let result = answer;
+  let saved;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (String(url).startsWith("https://example.test/rest/v1/")) return Response.json([saved]);
+    assert.equal(String(url), "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
+    assert.equal(init.headers["x-goog-api-key"], "test-key");
+    const request = JSON.parse(init.body);
+    assert.deepEqual(request.generationConfig.responseJsonSchema.required, ["fields", "h1", "metaTitle", "metaDescription", "slug"]);
+    assert.match(request.systemInstruction.parts[0].text, /Never invent/);
+    assert.deepEqual(JSON.parse(request.contents[0].parts[0].text), { target: "German (Germany)", kind: row.kind, fields: row.fields });
+    return reply(result);
+  });
+  const fields = await generateCatalogVersion(row, "de");
+  saved = { ...row, locale: "de", fields };
+  const db = await translations([item], undefined, true);
+  const product = db.translated(item, "de");
+  assert.equal(product.title, answer.fields.title);
+  assert.equal(product.seo.metaTitle, answer.metaTitle);
+  assert.equal(product.seo.metaDescription, answer.metaDescription);
+  assert.equal(product.seo.h1, answer.h1);
+  assert.equal(catalogPath(product), "/products/p1--stuhl-eiche");
+  assert.equal(catalogPath(db.translated(item, "en")), "/products/p1--oak-chair");
+  assert.equal(db.translated({ ...item, title: "Changed" }, "de"), undefined);
+  for (const bad of [
+    { slug: "../bad" }, { h1: "" }, { metaDescription: "a".repeat(161) },
+    { metaTitle: "Nur 99 EUR" }, { fields: { ...answer.fields, features: [] } },
+    { fields: { ...answer.fields, description: "<p>46 cm</p>" } },
+    { fields: { ...answer.fields, description: "<script>45 cm</script>" } },
+  ]) {
+    result = { ...answer, ...bad };
+    await assert.rejects(generateCatalogVersion(row, "de"), /Nothing saved/);
+  }
+  process.env.GEMINI_API_KEY = "replace-me-gemini-api-key";
+  await assert.rejects(generateCatalogVersion(row, "de"), /GEMINI_API_KEY/);
+});

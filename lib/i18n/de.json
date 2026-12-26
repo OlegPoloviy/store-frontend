@@ -4,7 +4,7 @@
   "Translate catalog": "Katalog übersetzen",
   "Checking…": "Wird geprüft…",
   "All translations are up to date.": "Alle Übersetzungen sind aktuell.",
-  "Translate {{count}} missing or outdated catalog versions with DeepL? Usage charges may apply. Keep this tab open.": "{{count}} fehlende oder veraltete Katalogversionen mit DeepL übersetzen? Es können Kosten anfallen. Lassen Sie diesen Tab geöffnet.",
+  "Generate translations and SEO for {{count}} catalog versions with Gemini? Usage charges may apply. Keep this tab open.": "Mit Gemini Übersetzungen und SEO-Texte für {{count}} Katalogversionen erstellen? Es können Kosten anfallen. Lassen Sie diesen Tab geöffnet.",
   "Catalog translated.": "Katalog übersetzt.",
   "Translation interrupted. Check server configuration and retry to resume.": "Übersetzung unterbrochen. Prüfen Sie die Serverkonfiguration und versuchen Sie es erneut.",
   "Language": "Sprache",

@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/product.type";
 import type { Category } from "@/types/category.type";
-import type { Locale } from "./config";
+import type { CatalogSeo, Locale } from "./config";
 
-export type Item = Product | Pick<Category, "id" | "name" | "subtitle"> | Product["category"];
+export type Item = Product | Category | Product["category"];
 type Fields = Record<string, string | string[]>;
 export type Row = {
   kind: "product" | "category";
@@ -15,6 +15,19 @@ export type Row = {
   source_hash: string;
   fields: Fields;
 };
+
+export function serviceKey() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return key?.startsWith("replace-me") ? undefined : key;
+}
+
+export function catalogSeo(values: Fields): CatalogSeo | undefined {
+  const { metaTitle, metaDescription, h1, seoSlug } = values;
+  if (typeof metaTitle === "string" && metaTitle && typeof metaDescription === "string" && metaDescription
+    && typeof h1 === "string" && h1 && typeof seoSlug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(seoSlug)) {
+    return { metaTitle, metaDescription, h1, slug: seoSlug };
+  }
+}
 
 const productFields = [
   "title", "description", "material", "primaryMaterial", "secondaryMaterials",
@@ -51,7 +64,7 @@ export function source(item: Item) {
 // unpublished items independently of the store API.
 export async function translations(items: Item[], locale?: Locale, strict = false) {
   const index = new Map<string, Fields>();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = serviceKey();
   if (key && locale !== "en") {
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -76,7 +89,7 @@ export async function translations(items: Item[], locale?: Locale, strict = fals
     const { kind, item_id, source_hash, fields } = source(item);
     const values = index.get([kind, item_id, lang, source_hash].join(":"));
     if (!values) return;
-    const result = { ...item };
+    const result = { ...item, seo: catalogSeo(values) };
     for (const field of Object.keys(fields)) {
       if (!field.startsWith("alt:")) Object.assign(result, { [field]: values[field] });
     }

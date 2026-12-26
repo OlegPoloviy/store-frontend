@@ -41,6 +41,7 @@ export async function seo(paths: Paths, locale: Locale, title: string, descripti
   languages["x-default"] = languages.en;
   return {
     title, description: description.replace(/\s+/g, " ").trim().slice(0, 160),
+    openGraph: { title, description, url: languages[locale] ?? languages.en, locale },
     alternates: { canonical: languages[locale] ?? languages.en, languages },
     ...(!paths[locale] && { robots: { index: false, follow: true } }),
   };

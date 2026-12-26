@@ -5,8 +5,8 @@ import { isAdminByToken } from "@/lib/util/isAdmin";
 import { httpClientServer } from "@/lib/api/httpClient.server";
 import { productsApiServer } from "@/lib/api/productApi.server";
 import { isLocale, supportedLocales, type Locale } from "@/lib/i18n/config";
-import { source, translations } from "@/lib/i18n/catalog";
-import { translateFields } from "@/lib/i18n/deepl";
+import { catalogSeo, serviceKey, source, translations } from "@/lib/i18n/catalog";
+import { generateCatalogVersion } from "@/lib/i18n/gemini";
 import type { Product } from "@/types/product.type";
 import type { Category } from "@/types/category.type";
 
@@ -25,13 +25,13 @@ async function categories() {
 
 export async function translationQueue() {
   await requireEditor();
-  if (!process.env.DEEPL_AUTH_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return { error: "Configure DeepL and Supabase on the server.", jobs: [] };
+  if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.startsWith("replace-me") || !serviceKey()) {
+    return { error: "Set GEMINI_API_KEY and SUPABASE_SERVICE_ROLE_KEY on the server.", jobs: [] };
   }
   const items = [...await categories(), ...(await httpClientServer.get<Product[]>("/products")).data];
   const { translated } = await translations(items, undefined, true);
   const jobs = items.flatMap(item => supportedLocales
-    .filter(locale => !translated(item, locale))
+    .filter(locale => locale !== "en" && !translated(item, locale)?.seo)
     .map(locale => ({ id: item.id, product: "title" in item, locale })));
   return { jobs, error: null };
 }
@@ -42,15 +42,15 @@ export async function translateItem(id: string, product: boolean, locale: Locale
   const item = product ? await productsApiServer.getById(id) : (await categories()).find(c => c.id === id);
   if (!item) return;
   const row = source(item);
-  const { data, error } = await client.from("catalog_translations").select("source_hash")
+  const { data, error } = await client.from("catalog_translations").select("source_hash, fields")
     .match({ kind: row.kind, item_id: id, locale }).maybeSingle();
   if (error) return "Check Supabase permissions and migration.";
-  if (data?.source_hash === row.source_hash) return;
+  if (data?.source_hash === row.source_hash && catalogSeo(data.fields)) return;
   try {
-    const fields = await translateFields(row.fields, locale);
+    const fields = await generateCatalogVersion(row, locale);
     const result = await client.from("catalog_translations").upsert({ ...row, fields, locale });
     if (result.error) return "Could not save translation. Check Supabase permissions.";
   } catch (error) {
-    return error instanceof Error ? error.message : "DeepL request failed.";
+    return error instanceof Error ? error.message : "Gemini request failed.";
   }
 }

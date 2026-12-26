@@ -27,8 +27,15 @@ export function slug(value: string) {
     .replace(/[^a-z0-9]+/g, "-").slice(0, 90).replace(/^-|-$/g, "");
 }
 
-export function catalogPath(item: { id: string; title: string } | { id: string; name: string }) {
+export type CatalogSeo = {
+  h1: string;
+  metaTitle: string;
+  metaDescription: string;
+  slug: string;
+};
+
+export function catalogPath(item: { id: string; seo?: CatalogSeo } & ({ title: string } | { name: string })) {
   const product = "title" in item;
-  const label = slug(product ? item.title : item.name);
+  const label = item.seo?.slug || slug(product ? item.title : item.name);
   return `/${product ? "products" : "categories"}/${item.id}${label ? "--" + label : ""}`;
 }

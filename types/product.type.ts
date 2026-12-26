@@ -1,3 +1,5 @@
+import type { CatalogSeo } from "@/lib/i18n/config";
+
 export interface ProductImage {
   id: string;
   url: string;
@@ -8,12 +10,14 @@ export interface ProductImage {
 }
 
 export interface ProductCategory {
+  seo?: CatalogSeo;
   id: string;
   name: string;
   categoryImage?: string;
 }
 
 export interface Product {
+  seo?: CatalogSeo;
   id: string;
   sku?: string | null;
   title: string;

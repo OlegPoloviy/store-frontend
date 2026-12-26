@@ -11,19 +11,24 @@ English uses the original root. German, French, Polish and Italian use `/de`, `/
 | --- | --- |
 | SITE_URL | Canonical HTTPS origin, such as https://shop.example.com. Defaults to the Vercel production domain or the local development origin. |
 | SUPABASE_SERVICE_ROLE_KEY | Server key for the same Supabase project. Used to read translations only for items returned by the store API. Writes use the signed-in administrator’s session. |
-| DEEPL_AUTH_KEY | DeepL API Free or Pro key. Keys ending in `:fx` use the Free endpoint. |
+| GEMINI_API_KEY | Gemini Developer API key from Google AI Studio. |
+| GEMINI_MODEL | Defaults to `gemini-3.5-flash-lite`. Choose a model supporting generateContent with JSON Schema. |
 
-3. Sign in as an administrator. Open **Product management → Translate catalog**. Check the count and confirm the DeepL request. Only published catalog text and image alternative text are sent. DeepL may charge for translated characters. Keep the tab open until the progress indicator finishes.
+3. Replace the dummy keys in `.env.local` (see `.env.example`). Restart the server. Sign in as an administrator. Open **Product management → Translate catalog**. Check the count and confirm the Gemini request. Only published catalog text and image alternative text are sent. Gemini may charge for input and output tokens. Keep the tab open until the progress indicator finishes.
 4. Check a product and category in all five languages. Submit `/sitemap.xml` in Google Search Console. The sitemap is also listed in `/robots.txt`.
 
 ## Adding or editing products
 
-Publish in English, then run **Translate catalog** again. One run covers categories and products in all four target languages. Each completed item and language is saved independently. A retry skips saved translations whose source text is unchanged. Price, availability and inventory changes do not trigger translation. If DeepL reports HTTP 456, check the account quota before retrying.
+Publish in English, then run **Translate catalog** again. One run covers categories and products in all four target languages. Each completed item and language is saved independently. A retry skips saved translations whose source text is unchanged. Price, availability and inventory changes do not trigger translation. If Gemini reports HTTP 429, check the account quota before retrying.
 
-The server derives the heading, title, description and readable slug from translated catalog fields. A stable ID keeps entries with equal names distinct. Previous product IDs, old slugs and legacy category names that still exist redirect to the canonical URL. Missing or stale translations display English catalog text with `noindex` on detail pages and stay out of the localized sitemap and hreflang sets. Storefront reads never call DeepL.
+Gemini returns translated fields, H1, meta title, meta description and slug for each target language. The server validates their structure, length limits, markup and numeric values before writing the existing JSONB column. No additional migration is needed. Existing translations without SEO remain visible until the next run, which replaces them with Gemini versions. English continues to use the source catalog. Review technical claims and language quality after generation.
+
+The server constructs canonical, hreflang, Open Graph and sitemap URLs from the saved slug and locale. A stable ID keeps entries with equal names distinct. Previous product IDs, old slugs and legacy category names that still exist redirect to the canonical URL. Missing or stale translations display English catalog text with `noindex` on detail pages and stay out of the localized sitemap and hreflang sets. Storefront reads never call Gemini.
 
 ## Development
 
 Use the English interface text as the i18next key. Add the matching text to each of the four JSON dictionaries in `lib/i18n`, preserving interpolation tokens. Public navigation uses StoreLink or localizePath. Keep the proxy matcher and Next.js rewrite allowlist in sync with new routes.
 
 Run `node tests/catalog-seo.mjs` for dictionary parity. Set `TEST_SITE_URL` to the running canonical origin to also check server HTML, sitemap, language cookies, canonical links and reciprocal alternates. This requires at least one fully translated category and product.
+
+Run `node --test tests/gemini-catalog.mjs` on Node 24 to exercise the Gemini request, validation and stored SEO fields with mocked responses.

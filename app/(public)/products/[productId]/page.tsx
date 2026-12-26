@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
   const { t, locale } = await getServerTranslation();
   const { product, paths } = await productPage((await params).productId);
   const description = productDescriptionText(product.description) || t("Furniture and washbasins from the Carpathians.");
-  return seo(paths, locale, product.title + " | " + t("Carpatians furniture"), product.title + " · " + description);
+  return seo(paths, locale,
+    product.seo?.metaTitle ?? product.title + " | " + t("Carpatians furniture"),
+    product.seo?.metaDescription ?? product.title + " · " + description);
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ productId: string }> }) {
@@ -116,7 +118,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                 <Award aria-hidden="true" className="size-3.5" />{t("Handmade")}
               </span>
             )}
-            <h1 id="product-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{product.title}</h1>
+            <h1 id="product-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{product.seo?.h1 ?? product.title}</h1>
             {description && (
               <div className="mt-4 text-base leading-relaxed">
                 <ProductDescription description={product.description} fallback={null} />
