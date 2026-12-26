@@ -5,7 +5,7 @@ import { isAdminByToken } from "@/lib/util/isAdmin";
 import { httpClientServer } from "@/lib/api/httpClient.server";
 import { productsApiServer } from "@/lib/api/productApi.server";
 import { isLocale, supportedLocales, type Locale } from "@/lib/i18n/config";
-import { catalogSeo, serviceKey, source, translations } from "@/lib/i18n/catalog";
+import { CatalogReadError, catalogSeo, serviceKey, source, translations } from "@/lib/i18n/catalog";
 import { generateCatalogVersion } from "@/lib/i18n/gemini";
 import type { Product } from "@/types/product.type";
 import type { Category } from "@/types/category.type";
@@ -29,7 +29,14 @@ export async function translationQueue() {
     return { error: "Set GEMINI_API_KEY and SUPABASE_SERVICE_ROLE_KEY on the server.", jobs: [] };
   }
   const items = [...await categories(), ...(await httpClientServer.get<Product[]>("/products")).data];
-  const { translated } = await translations(items, undefined, true);
+  const catalog = await translations(items, undefined, true).catch(error => {
+    if (!(error instanceof CatalogReadError)) throw error;
+    return { error: error.code === "42501"
+      ? "Supabase denied access (42501). Check the service role key, public schema USAGE and catalog_translations grants."
+      : "Cannot read catalog translations. Check Supabase and the migrations (" + error.code + ")." };
+  });
+  if ("error" in catalog) return { error: catalog.error, jobs: [] };
+  const { translated } = catalog;
   const jobs = items.flatMap(item => supportedLocales
     .filter(locale => locale !== "en" && !translated(item, locale)?.seo)
     .map(locale => ({ id: item.id, product: "title" in item, locale })));

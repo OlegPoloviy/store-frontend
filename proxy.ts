@@ -1,7 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createMiddlewareClient } from "./lib/supabase.server";
-import { decodeJWT } from "./lib/util/JWTUtil";
-
 import { isLocale, storefrontPath, withoutLocale } from "./lib/i18n/config";
 
 export async function proxy(req: NextRequest) {
@@ -19,10 +17,8 @@ export async function proxy(req: NextRequest) {
   if (storefrontPath(path) && !path.startsWith("/user")) return res;
   const supabase = createMiddlewareClient(req, res);
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const user = session?.user;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
   const isAdminRoute =
     path === "/dashboard" ||
@@ -33,16 +29,11 @@ export async function proxy(req: NextRequest) {
     path.startsWith("/categories-managment/") ||
     path.startsWith("/admin");
 
-  if (!user && (path.startsWith("/user") || isAdminRoute)) {
+  if (!claims?.sub && (path.startsWith("/user") || isAdminRoute)) {
     return NextResponse.redirect(new URL(localized ? `/${prefix}/login` : "/login", req.url));
   }
 
-  const jwtPayload = session?.access_token
-    ? decodeJWT(session.access_token)
-    : null;
-  const role = jwtPayload?.user_role || "USER";
-
-  if (isAdminRoute && role !== "ADMIN") {
+  if (isAdminRoute && claims?.user_role !== "ADMIN") {
     return NextResponse.redirect(new URL("/", req.url));
   }
 

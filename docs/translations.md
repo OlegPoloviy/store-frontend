@@ -4,7 +4,7 @@ English uses the original root. German, French, Polish and Italian use `/de`, `/
 
 ## Deploy once
 
-1. Run [the migration](../supabase/migrations/202612260001_catalog_translations.sql) once in the Supabase project used for storefront authentication. The table is new. Its RLS policy uses the existing signed top-level `user_role = ADMIN` JWT claim. Sign in again if the claim was recently added.
+1. Run [the table migration](../supabase/migrations/202612260001_catalog_translations.sql) followed by [schema access](../supabase/migrations/202612260002_catalog_schema_usage.sql) once in the Supabase project used for storefront authentication. The table is new. Its RLS policy uses the existing signed top-level `user_role = ADMIN` JWT claim. Sign in again if the claim was recently added.
 2. Keep the existing API and Supabase public settings. Configure the following **server-only** variables in the deployment environment and restart Next.js. Never prefix these keys with NEXT_PUBLIC or commit their values.
 
 | Variable | Value |

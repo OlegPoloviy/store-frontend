@@ -11,7 +11,7 @@ registerHooks({
 });
 const { generateCatalogVersion } = await import("../lib/i18n/gemini.ts");
 const { catalogPath } = await import("../lib/i18n/config.ts");
-const { source, translations } = await import("../lib/i18n/catalog.ts");
+const { source, translations, CatalogReadError, serviceKey } = await import("../lib/i18n/catalog.ts");
 const item = { id: "p1", title: "Oak chair", description: "<p>45 cm</p>", features: ["Oak"] };
 const row = source(item);
 const answer = {
@@ -62,4 +62,17 @@ test("Gemini translation and SEO pipeline", async t => {
   }
   process.env.GEMINI_API_KEY = "replace-me-gemini-api-key";
   await assert.rejects(generateCatalogVersion(row, "de"), /GEMINI_API_KEY/);
+});
+
+test("reject public keys and surface schema permission failures", async t => {
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "public-test-key";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "public-test-key";
+  assert.equal(serviceKey(), undefined);
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-test-key";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.test";
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    code: "42501", message: "permission denied for schema public",
+  }, { status: 403 }));
+  await assert.rejects(translations([item], undefined, true),
+    error => error instanceof CatalogReadError && error.code === "42501");
 });

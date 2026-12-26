@@ -18,7 +18,9 @@ export type Row = {
 
 export function serviceKey() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return key?.startsWith("replace-me") ? undefined : key;
+  if (!key || key === process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    key.startsWith("replace-me") || key.startsWith("sb_publishable_")) return;
+  return key;
 }
 
 export function catalogSeo(values: Fields): CatalogSeo | undefined {
@@ -60,6 +62,15 @@ export function source(item: Item) {
   };
 }
 
+export class CatalogReadError extends Error {
+  readonly code: string;
+
+  constructor(code: string) {
+    super("Cannot load catalog translations: " + code);
+    this.code = code;
+  }
+}
+
 // Read through a server-only client. Never publish translations of deleted or
 // unpublished items independently of the store API.
 export async function translations(items: Item[], locale?: Locale, strict = false) {
@@ -74,7 +85,7 @@ export async function translations(items: Item[], locale?: Locale, strict = fals
       const query = db.from("catalog_translations").select("*").in("item_id", ids.slice(start, start + 80));
       const { data, error } = await (locale ? query.eq("locale", locale) : query);
       if (error) {
-        if (strict) throw new Error("Cannot load catalog translations: " + error.code);
+        if (strict) throw new CatalogReadError(error.code);
         console.error("Cannot load catalog translations", error.code);
         continue;
       }
