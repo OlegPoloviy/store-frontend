@@ -9,7 +9,7 @@ registerHooks({
     return next(specifier, context);
   },
 });
-const { generateCatalogVersion } = await import("../lib/i18n/gemini.ts");
+const { generateCatalogVersions, RateLimitError, retryDelay } = await import("../lib/i18n/gemini.ts");
 const { catalogPath } = await import("../lib/i18n/config.ts");
 const { source, translations, CatalogReadError, serviceKey } = await import("../lib/i18n/catalog.ts");
 const item = { id: "p1", title: "Oak chair", description: "<p>45 cm</p>", features: ["Oak"] };
@@ -35,12 +35,12 @@ test("Gemini translation and SEO pipeline", async t => {
     assert.equal(String(url), "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
     assert.equal(init.headers["x-goog-api-key"], "test-key");
     const request = JSON.parse(init.body);
-    assert.deepEqual(request.generationConfig.responseJsonSchema.required, ["fields", "h1", "metaTitle", "metaDescription", "slug"]);
+    assert.deepEqual(request.generationConfig.responseJsonSchema.properties.de.required, ["fields", "h1", "metaTitle", "metaDescription", "slug"]);
     assert.match(request.systemInstruction.parts[0].text, /Never invent/);
-    assert.deepEqual(JSON.parse(request.contents[0].parts[0].text), { target: "German (Germany)", kind: row.kind, fields: row.fields });
-    return reply(result);
+    assert.deepEqual(JSON.parse(request.contents[0].parts[0].text), { targets: { de: "German (Germany)" }, kind: row.kind, fields: row.fields });
+    return reply({ de: result });
   });
-  const fields = await generateCatalogVersion(row, "de");
+  const { valid: [{ fields }] } = await generateCatalogVersions(row, ["de"]);
   saved = { ...row, locale: "de", fields };
   const db = await translations([item], undefined, true);
   const product = db.translated(item, "de");
@@ -58,10 +58,10 @@ test("Gemini translation and SEO pipeline", async t => {
     { fields: { ...answer.fields, description: "<script>45 cm</script>" } },
   ]) {
     result = { ...answer, ...bad };
-    await assert.rejects(generateCatalogVersion(row, "de"), /Nothing saved/);
+    assert.deepEqual((await generateCatalogVersions(row, ["de"])).invalid, ["de"]);
   }
   process.env.GEMINI_API_KEY = "replace-me-gemini-api-key";
-  await assert.rejects(generateCatalogVersion(row, "de"), /GEMINI_API_KEY/);
+  await assert.rejects(generateCatalogVersions(row, ["de"]), /GEMINI_API_KEY/);
 });
 
 test("reject public keys and surface schema permission failures", async t => {
@@ -75,4 +75,31 @@ test("reject public keys and surface schema permission failures", async t => {
   }, { status: 403 }));
   await assert.rejects(translations([item], undefined, true),
     error => error instanceof CatalogReadError && error.code === "42501");
+});
+
+test("four markets in one request, retaining good versions if one is invalid", async t => {
+  process.env.GEMINI_API_KEY = "test-key";
+  const locales = ["de", "fr", "pl", "it"];
+  const mock = t.mock.method(globalThis, "fetch", async (_, init) => {
+    const payload = JSON.parse(init.body);
+    assert.deepEqual(payload.generationConfig.responseJsonSchema.required, locales);
+    assert.deepEqual(Object.keys(JSON.parse(payload.contents[0].parts[0].text).targets), locales);
+    return reply({ de: answer, fr: answer, pl: answer, it: { ...answer, slug: "/bad" } });
+  });
+  const { valid, invalid } = await generateCatalogVersions(row, locales);
+  assert.deepEqual(valid.map(version => version.locale), locales.slice(0, 3));
+  assert.deepEqual(invalid, ["it"]);
+  assert.equal(mock.mock.callCount(), 1);
+});
+
+test("429 observes the larger of Retry-After, Gemini retryDelay and backoff", async t => {
+  process.env.GEMINI_API_KEY = "test-key";
+  t.mock.method(globalThis, "fetch", async () => Response.json(
+    { error: { details: [{ retryDelay: "45.5s" }] } },
+    { status: 429, headers: { "Retry-After": "30" } },
+  ));
+  await assert.rejects(generateCatalogVersions(row, ["de"]), error =>
+    error instanceof RateLimitError && error.retryAfterMs === 45500);
+  assert.deepEqual([0, 1, 2, 3, 4].map(i => retryDelay(i, 0)), [15000, 30000, 60000, 120000, 240000]);
+  assert.equal(retryDelay(0, 45500), 45500);
 });
