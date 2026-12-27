@@ -1,4 +1,5 @@
 "use client";
+import { localizePath } from "@/lib/i18n/config";
 import { useTranslation } from "react-i18next";
 
 import { useState } from "react";
@@ -25,7 +26,7 @@ import { useRouter } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { PhoneInput } from "@/components/PhoneInput";
 import { Eye, EyeOff, Mail, Lock, User, MapPin, UserCheck } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { registrationSchema } from "@/schemas/registration.schema";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,7 +37,7 @@ import { registerUser } from "@/lib/auth";
 type RegistrationFormData = z.infer<typeof registrationSchema>;
 
 export function RegistrationForm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -55,7 +56,7 @@ export function RegistrationForm() {
       await registerUser(data);
 
       toast.success(t("Account created! Check your email to confirm."));
-      router.push("/");
+      router.push(localizePath("/", i18n.language));
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Registration failed";

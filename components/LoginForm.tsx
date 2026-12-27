@@ -1,4 +1,5 @@
 "use client";
+import { localizePath } from "@/lib/i18n/config";
 import { useTranslation } from "react-i18next";
 
 import { useState } from "react";
@@ -23,7 +24,7 @@ import {
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, LogIn } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { loginSchema } from "@/schemas/login.schema";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,7 +36,7 @@ import { isAdminByToken } from "@/lib/util/isAdmin";
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -69,7 +70,7 @@ export function LoginForm() {
         router.replace("/dashboard");
       } else {
         toast.success(t("Login successful! Welcome back."));
-        router.replace("/");
+        router.replace(localizePath("/", i18n.language));
       }
     } catch (error) {
       const errorMessage =

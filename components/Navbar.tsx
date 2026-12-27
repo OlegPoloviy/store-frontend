@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -18,6 +18,7 @@ import { getBrowserSession, supabase } from "@/lib/supabase.client";
 import { isAdminByToken } from "@/lib/util/isAdmin";
 import { User as SupabaseUser } from "@supabase/supabase-js";
 import { cartApi } from "@/lib/api/cart.api";
+import { localizePath, withoutLocale } from "@/lib/i18n/config";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -36,7 +37,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
   const [cartCurrency, setCartCurrency] = useState("USD");
   const router = useRouter();
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
+  const isHomePage = withoutLocale(pathname) === "/";
 
   useEffect(() => {
     const loadUser = async () => {
@@ -145,14 +146,14 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
           {/* Desktop Navigation Links */}
           <div className="hidden min-w-0 flex-1 items-center justify-center gap-5 xl:flex 2xl:gap-8">
             <Link
+              href="/products"
+              className="relative whitespace-nowrap text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 group"
+            >{t("Products")}<span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gray-800 group-hover:w-full transition-all duration-300"></span>
+            </Link>
+            <Link
               href="/categories"
               className="relative whitespace-nowrap text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 group"
             >{t("Categories")}<span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gray-800 group-hover:w-full transition-all duration-300"></span>
-            </Link>
-            <Link
-              href="/collections"
-              className="relative whitespace-nowrap text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 group"
-            >{t("Collections")}<span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gray-800 group-hover:w-full transition-all duration-300"></span>
             </Link>
             <Link
               href="/#custom-orders"
@@ -191,7 +192,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                 isSearchFocused ? "w-60" : "w-44"
               } hidden min-[1800px]:block`}
             >
-              <form action="/products" role="search" className="relative">
+              <form action={localizePath("/products", i18n.language)} role="search" className="relative">
                 <Search
                   size={18}
                   className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"
@@ -216,7 +217,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                 className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
                   isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
                 }`}
-                onClick={() => router.push("/user/profile")}
+                onClick={() => router.push(localizePath("/user/profile", i18n.language))}
               >
                 <User
                   size={20}
@@ -233,7 +234,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                 className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
                   isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
                 }`}
-                onClick={() => router.push("/register")}
+                onClick={() => router.push(localizePath("/register", i18n.language))}
               >
                 <User
                   size={20}
@@ -247,7 +248,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push("/cart")}
+              onClick={() => router.push(localizePath("/cart", i18n.language))}
               className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
                 isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
               }`}
@@ -277,7 +278,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
                 isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
               }`}
-              onClick={() => router.push("/products/favorites")}
+              onClick={() => router.push(localizePath("/products/favorites", i18n.language))}
             >
               <div className="relative">
                 <Heart
@@ -314,11 +315,11 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                           className="w-full justify-start text-left px-4 py-2 text-stone-700 hover:text-emerald-700 hover:bg-stone-50 rounded-lg transition-colors duration-200 font-medium"
                         >{t("Shop")}</Button>
                       </Link>
-                      <Link href="/collections">
+                      <Link href="/categories">
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-left px-4 py-2 text-stone-700 hover:text-emerald-700 hover:bg-stone-50 rounded-lg transition-colors duration-200 font-medium"
-                        >{t("Collections")}</Button>
+                        >{t("Categories")}</Button>
                       </Link>
                       <Link href="/#custom-orders">
                         <Button
@@ -346,7 +347,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
 
                   {/* Mobile Search */}
                   <div className="mb-6">
-                    <form action="/products" role="search" className="relative">
+                    <form action={localizePath("/products", i18n.language)} role="search" className="relative">
                       <Search
                         size={18}
                         className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"
@@ -370,7 +371,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                       <User size={20} className="mr-2 text-stone-600" />{t("Account")}</Button>
                     <Button
                       variant="ghost"
-                      onClick={() => router.push("/cart")}
+                      onClick={() => router.push(localizePath("/cart", i18n.language))}
                       className="w-full justify-start text-left px-4 py-2 text-stone-700 hover:text-emerald-700 hover:bg-stone-50 rounded-lg transition-colors duration-200 font-medium"
                     >
                       <ShoppingCart size={20} className="mr-2 text-stone-600" />
@@ -386,7 +387,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
 
         {/* Mobile Search (visible when menu is closed) */}
         <div className={`sm:hidden ${isHomePage ? "pt-3" : "pb-4"}`}>
-          <form action="/products" role="search" className="relative">
+          <form action={localizePath("/products", i18n.language)} role="search" className="relative">
             <Search
               size={18}
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"

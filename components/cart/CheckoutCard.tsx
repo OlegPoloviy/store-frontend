@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import axios from "axios";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { checkoutApi, CheckoutOrder, CheckoutQuote, PaymentInstruction, ShippingDetails } from "@/lib/api/checkout.api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

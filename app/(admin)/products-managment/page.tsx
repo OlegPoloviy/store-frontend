@@ -1,4 +1,5 @@
 "use client";
+import { TranslateCatalog } from "@/components/TranslateCatalog";
 import { useTranslation } from "react-i18next";
 
 import Image from "next/image";
@@ -69,6 +70,7 @@ export default function ProductsManagmentPage() {
         <p className="mt-2 text-sm leading-6 text-stone-500 sm:text-base">{t("Keep your catalog clear, current, and ready for customers.")}</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
+        <TranslateCatalog products={products} />
         <ProductExportDialog />
         <ProductImportDialog onImported={() => void getAllProducts()} />
         <Button asChild className="rounded-full bg-stone-950 px-5 text-white hover:bg-stone-800">

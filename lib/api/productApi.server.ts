@@ -42,7 +42,7 @@ export const productsApiServer = {
 
   getByCategory: async (category: string): Promise<Product[]> => {
     const response = await httpClientServer.get(
-      `/products/category/${category}`
+      `/products/category/${encodeURIComponent(category)}`
     );
     return response.data;
   },

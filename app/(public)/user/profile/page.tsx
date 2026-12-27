@@ -1,4 +1,5 @@
 "use client";
+import { localizePath } from "@/lib/i18n/config";
 import { useTranslation } from "react-i18next";
 
 import { useState, useEffect } from "react";
@@ -67,7 +68,7 @@ function ReadOnlyField({
 }
 
 export default function UserProfile() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile>({
     firstName: "",
@@ -89,12 +90,12 @@ export default function UserProfile() {
     const checkUser = async () => {
       const user = await loadUserProfile();
       if (!user) {
-        router.push("/");
+        router.push(localizePath("/", i18n.language));
       }
     };
 
     checkUser();
-  }, [router]);
+  }, [router, i18n.language]);
 
   const loadUserProfile = async () => {
     try {
@@ -157,7 +158,7 @@ export default function UserProfile() {
 
   const handleSignOut = () => {
     signOut();
-    router.push("/");
+    router.push(localizePath("/", i18n.language));
   };
 
   const profileName =

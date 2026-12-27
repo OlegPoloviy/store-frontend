@@ -1,9 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 import { ArrowLeft, Award, Check, MessageCircle, Truck } from "lucide-react";
 import { ProductActions } from "@/components/ProductActions";
 import { ProductImageGallery } from "@/components/ProductImageGallery";
 import { SupportLink } from "@/components/chat/SupportLink";
-import { productsApiServer } from "@/lib/api/productApi.server";
+import { productPage, seo } from "@/lib/i18n/seo";
+import { catalogPath } from "@/lib/i18n/config";
 import { getServerTranslation } from "@/lib/i18n/server";
 import { ProductDescription, productDescriptionText } from "@/lib/util/productDescription";
 
@@ -13,13 +14,22 @@ function present([, value]: Detail) {
   return Array.isArray(value) ? value.some((item) => item.trim()) : value != null && String(value).trim() !== "";
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ productId: string }> }) {
+  const { t, locale } = await getServerTranslation();
+  const { product, paths } = await productPage((await params).productId);
+  const description = productDescriptionText(product.description) || t("Furniture and washbasins from the Carpathians.");
+  return seo(paths, locale,
+    product.seo?.metaTitle ?? product.title + " | " + t("Carpatians furniture"),
+    product.seo?.metaDescription ?? product.title + " · " + description);
+}
+
 export default async function ProductPage({ params }: { params: Promise<{ productId: string }> }) {
   const { t, locale } = await getServerTranslation();
   const { productId } = await params;
-  const product = await productsApiServer.getById(productId);
+  const { product } = await productPage(productId);
   const category = product.category?.name;
   const categoryLabel = category?.split("/").at(-1)?.trim() || category;
-  const categoryHref = category ? `/categories/${encodeURIComponent(category)}` : "/products";
+  const categoryHref = category ? catalogPath(product.category) : "/products";
   const price = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: product.currency,
@@ -108,7 +118,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                 <Award aria-hidden="true" className="size-3.5" />{t("Handmade")}
               </span>
             )}
-            <h1 id="product-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{product.title}</h1>
+            <h1 id="product-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{product.seo?.h1 ?? product.title}</h1>
             {description && (
               <div className="mt-4 text-base leading-relaxed">
                 <ProductDescription description={product.description} fallback={null} />

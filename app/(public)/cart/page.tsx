@@ -10,7 +10,7 @@ import { CartItemVM } from "@/types/cart-item.type";
 import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { Loader } from "@/components/Loader";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/StoreLink";
 
 export default function CartPage() {
   const { t } = useTranslation();
