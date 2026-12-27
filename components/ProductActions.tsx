@@ -12,11 +12,13 @@ import { useState } from "react";
 
 interface ProductActionsProps {
   productId: string;
+  outOfStock?: boolean;
   initialIsFavorite?: boolean;
 }
 
 export function ProductActions({
   productId,
+  outOfStock = false,
   initialIsFavorite = false,
 }: ProductActionsProps) {
   const { t } = useTranslation();
@@ -72,6 +74,7 @@ export function ProductActions({
       {/* Primary Actions */}
       <div className="flex space-x-4">
         <Button
+          disabled={outOfStock}
           onClick={handleAddToCart}
           size="lg"
           className="flex-1"

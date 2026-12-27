@@ -27,8 +27,8 @@ const translated = {
   fields: { name: "Stühle" }, h1: "Stühle", metaTitle: "Stühle", metaDescription: "Stühle", slug: "stuhle",
 };
 
-for (const failures of [5, 6]) {
-  test(`worker handles ${failures} consecutive 429 responses and duplicate starts`, async t => {
+for (const [failures, status] of [[5, 429], [6, 429], [6, 503], [1, 403]]) {
+  test(`worker handles ${failures} consecutive ${status} responses and duplicate starts`, async t => {
     let now = 100000000;
     globalThis.advanceCatalogClock = ms => { now += ms; };
     t.after(() => { delete globalThis.advanceCatalogClock; });
@@ -61,7 +61,11 @@ for (const failures of [5, 6]) {
       }
       assert.equal(url.hostname, "generativelanguage.googleapis.com");
       attempts.push(now);
-      if (attempts.length <= failures) return Response.json({}, { status: 429 });
+      if (attempts.length > 1 && attempts.length <= failures + 1) {
+        assert.equal(job.state.saved, 4);
+        assert.equal(job.state.pending.length, 1);
+        return Response.json({}, { status });
+      }
       const result = Object.fromEntries(task.locales.map(lang => [lang, translated]));
       return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(result) }] } }] });
     });
@@ -70,21 +74,44 @@ for (const failures of [5, 6]) {
     await startJob(tasks, origin);
     let runs = 0;
     while (callbacks.length) {
-      assert.ok(++runs < 12);
+      assert.ok(++runs < 20);
       await callbacks.shift()();
     }
     const progress = await jobStatus();
-    assert.deepEqual(attempts.slice(1, 6).map((time, i) => time - attempts[i]), [15000, 30000, 60000, 120000, 240000]);
-    if (failures === 6) {
+    if (status === 403) {
       assert.equal(progress.status, "paused");
-      assert.equal(attempts.length, 6);
-      assert.equal(writes.length, 0);
-    } else {
-      assert.equal(progress.status, "done");
-      assert.equal(progress.saved, 8);
-      assert.equal(attempts.length, 7);
-      assert.equal(attempts[6] - attempts[5], 5000);
-      assert.deepEqual(writes.map(rows => rows.length), [4, 4]);
+      assert.equal(progress.saved, 4);
+      assert.equal(attempts.length, 2);
+      return;
     }
+    assert.deepEqual(attempts.slice(2, 7).map((time, i) => time - attempts[i+1]), [15000, 30000, 60000, 120000, 240000]);
+    assert.equal(progress.status, "done");
+    assert.equal(progress.saved, 8);
+    assert.equal(progress.error, undefined);
+    assert.equal(attempts.length, failures + 2);
+    assert.equal(attempts[1] - attempts[0], 5000);
+    assert.deepEqual(writes.map(rows => rows.length), [4, 4]);
   });
 }
+
+test("admin polling recovers a legacy 503 checkpoint without resetting progress", async t => {
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "mock-key";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.test";
+  const state = {
+    status: "paused", error: "Gemini HTTP 503", saved: 60, total: 126, failures: [],
+    retries: 0, nextAt: 0, pending: Array(111).fill(task),
+  };
+  let job = { revision: "initial", state, lease_until: null };
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    if (init.method !== "PATCH") return Response.json(job);
+    job = JSON.parse(init.body);
+    return Response.json({ revision: job.revision });
+  });
+  const progress = await jobStatus(origin);
+  assert.equal(progress.status, "running");
+  assert.equal(progress.completed, 15);
+  assert.equal(progress.saved, 60);
+  assert.deepEqual(job.state.pending, state.pending);
+  assert.equal(callbacks.length, 1);
+  callbacks.pop();
+});

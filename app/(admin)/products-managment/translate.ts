@@ -62,7 +62,7 @@ export async function beginTranslations(productId?: string) {
 
 export async function translationProgress() {
   await requireEditor();
-  return jobStatus();
+  return jobStatus(await siteOrigin());
 }
 
 export async function resumeTranslations() {

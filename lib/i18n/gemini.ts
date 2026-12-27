@@ -90,25 +90,33 @@ function validate(original: Row["fields"], value: unknown): Row["fields"] {
 
 export type Target = keyof typeof languages;
 
-export class RateLimitError extends Error {
+export class TemporaryGeminiError extends Error {
   retryAfterMs: number;
+  constructor(message: string, delay = 0) {
+    super(message);
+    this.retryAfterMs = delay;
+  }
+}
+
+export class RateLimitError extends TemporaryGeminiError {
   constructor(retryAfterMs: number) {
-    super("Gemini HTTP 429");
-    this.retryAfterMs = retryAfterMs;
+    super("Gemini HTTP 429", retryAfterMs);
   }
 }
 
 export function retryDelay(attempt: number, hint: number) {
-  return Math.max(hint, 15000 * 2 ** attempt);
+  return Math.max(hint, 15000 * 2 ** Math.min(attempt, 5));
 }
 
-async function rateLimit(response: Response) {
+async function temporaryError(response: Response) {
   const header = response.headers.get("retry-after");
   const delay = header && !Number.isFinite(Number(header))
     ? Date.parse(header) - Date.now() : Number(header) * 1000;
   const body = await response.json().catch(() => null);
   const hint = body?.error?.details?.find((info: { retryDelay?: string }) => info.retryDelay)?.retryDelay;
-  return new RateLimitError(Math.max(0, delay || 0, parseFloat(hint) * 1000 || 0));
+  const wait = Math.max(0, delay || 0, parseFloat(hint) * 1000 || 0);
+  return response.status === 429 ? new RateLimitError(wait)
+    : new TemporaryGeminiError("Gemini HTTP " + response.status, wait);
 }
 
 export async function generateCatalogVersions(row: Pick<Row, "kind" | "fields">, locales: Target[]) {
@@ -135,14 +143,22 @@ export async function generateCatalogVersions(row: Pick<Row, "kind" | "fields">,
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(60000),
-  });
-  if (response.status === 429) throw await rateLimit(response);
+  }).catch(() => { throw new TemporaryGeminiError("Gemini connection interrupted"); });
+  if ([408, 429, 500, 502, 503, 504].includes(response.status)) throw await temporaryError(response);
   if (!response.ok) throw new Error("Gemini HTTP " + response.status);
-  const candidate = (await response.json()).candidates?.[0];
-  if (candidate?.finishReason !== "STOP") throw new Error("Gemini response blocked or incomplete.");
+  const result = await response.json().catch(() => {
+    throw new TemporaryGeminiError("Gemini connection interrupted");
+  });
+  const candidate = result.candidates?.[0];
+  if (candidate?.finishReason !== "STOP") return { valid: [], invalid: locales };
   const text = candidate.content?.parts?.filter((part: { thought?: boolean }) => !part.thought)
     .map((part: { text?: string }) => part.text).join("");
-  const versions = JSON.parse(text);
+  let versions;
+  try {
+    versions = JSON.parse(text);
+  } catch {
+    return { valid: [], invalid: locales };
+  }
   const valid: Pick<Row, "locale" | "fields">[] = [];
   const invalid: Target[] = [];
   for (const locale of locales) {
