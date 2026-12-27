@@ -102,7 +102,7 @@ export default function FavoritesPage() {
   return (
     <div className="pt-20">
       <div className="px-4 py-8">
-        <div className="flex justify-between w-full">
+        <div className="flex w-full flex-col justify-between gap-4 md:flex-row">
           <div>
             <h2 className="text-3xl font-serif text-stone-900 mb-1">{t("Your saved ideas")}</h2>
             <p className="text-stone-500">{t("This is where your favorite items are stored. Combine them to create the perfect space.")}</p>

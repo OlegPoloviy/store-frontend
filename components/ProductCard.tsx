@@ -116,7 +116,7 @@ export function ProductCard({
             className="flex-1 flex flex-col"
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-stone-400">
+              <p className="min-w-0 [overflow-wrap:anywhere] text-[11px] font-medium uppercase tracking-[0.24em] text-stone-400">
                 {product.category?.name ||t("Uncategorized")}
               </p>
               <div className="rounded-full bg-[#f3eee7] px-3 py-1.5 text-sm font-medium text-stone-700">
@@ -133,7 +133,7 @@ export function ProductCard({
             </p>
           </Link>
 
-          <div className="mt-auto flex items-end justify-between gap-4 border-t border-stone-100 pt-4">
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-stone-100 pt-4">
             <div className="flex flex-col">
               <span className="mb-1 text-[10px] font-medium uppercase tracking-[0.24em] text-stone-400">{t("Price")}</span>
               <div className="flex items-baseline gap-2">

@@ -22,7 +22,7 @@ export function CopyButton() {
   };
 
   return (
-    <Button variant="outline" size="lg" className="px-4" onClick={handleCopy}>
+    <Button variant="outline" size="icon" className="size-10" onClick={handleCopy}>
       <Share2 className="w-5 h-5" />
     </Button>
   );

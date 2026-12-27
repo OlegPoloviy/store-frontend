@@ -109,7 +109,7 @@ export function LoginForm() {
                       />
                     </div>
                   </FormControl>
-                  <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                  <FormMessage className="text-xs text-red-500" />
                 </FormItem>
               )}
             />
@@ -143,13 +143,13 @@ export function LoginForm() {
                       </button>
                     </div>
                   </FormControl>
-                  <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                  <FormMessage className="text-xs text-red-500" />
                 </FormItem>
               )}
             />
 
             {/* Submit Button */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 gap-3 pt-2">
               <Button
                 type="submit"
                 disabled={isLoading}

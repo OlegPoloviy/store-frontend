@@ -45,8 +45,7 @@ export function CatalogProgress({ children }: { children: ReactNode }) {
   }, [version, t]);
 
   return <ProgressContext.Provider value={{ progress, refresh: () => setVersion(v => v + 1) }}>
-    {children}
-    {running && <aside role="status" className="fixed bottom-5 left-5 z-40 w-80 max-w-[calc(100vw-2.5rem)] space-y-2 rounded-2xl border bg-background p-4 text-sm shadow-lg">
+    {running && <aside role="status" className="sticky top-20 z-30 grid gap-1 border-b bg-background px-4 py-2 text-sm shadow-sm sm:grid-cols-[auto_1fr_auto_auto] sm:items-center sm:gap-4 sm:px-6">
       <div className="flex items-center gap-2 font-medium"><Languages size={17} />{t("Translating…")}
         <span className="ml-auto tabular-nums">{progress.completed}/{progress.total}</span>
       </div>
@@ -56,6 +55,7 @@ export function CatalogProgress({ children }: { children: ReactNode }) {
       <p className="text-xs text-muted-foreground">{t("Saved translations")} · {progress.saved}</p>
       <RetryInfo progress={progress} />
     </aside>}
+    {children}
   </ProgressContext.Provider>;
 }
 
@@ -135,7 +135,7 @@ export function TranslateCatalog({ products }: { products: Product[] }) {
         {confirmation !== null && <p role="alert" className="rounded-xl bg-muted p-4 text-sm">
           {t("Translate {{count}} items with Gemini, including SEO? Usage charges may apply.", { count: confirmation })}
         </p>}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           {confirmation !== null && <Button variant="outline" onClick={() => setConfirmation(null)}>{t("Cancel")}</Button>}
           <Button onClick={run} disabled={busy}>
             {busy ? t("Checking…") : paused ? t("Resume") : t("Translate catalog")}

@@ -51,7 +51,7 @@ export function ProductsSection({
 
           <Button
             variant="outline"
-            className="h-12 rounded-full border-stone-300 bg-white px-5 text-stone-800 hover:bg-stone-100"
+            className="min-h-12 rounded-full border-stone-300 bg-white px-5 text-stone-800 hover:bg-stone-100"
           >{t("Browse all products")}<ArrowRight className="h-4 w-4" />
           </Button>
         </div>
@@ -71,7 +71,7 @@ export function ProductsSection({
         <div className="mt-8 flex justify-center">
           <Button
             variant="outline"
-            className="h-12 rounded-full border-stone-300 bg-white px-8 text-stone-800 hover:bg-stone-100"
+            className="min-h-12 rounded-full border-stone-300 bg-white px-8 text-stone-800 hover:bg-stone-100"
           >{t("Load more")}</Button>
         </div>
       )}

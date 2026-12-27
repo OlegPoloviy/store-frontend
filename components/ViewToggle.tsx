@@ -15,14 +15,14 @@ export function ViewToggle({ view, onViewChange }: ViewToggleProps) {
     <Tabs
       value={view}
       onValueChange={(value) => onViewChange(value as "list" | "moodboard")}
-      className="w-fit"
+      className="w-fit max-w-full"
     >
-      <TabsList className="bg-white border border-gray-200 h-auto p-1 rounded-lg gap-1">
+      <TabsList className="max-w-full bg-white border border-gray-200 h-auto p-1 rounded-lg gap-1">
         {/* --- Кнопка "Список" --- */}
         <TabsTrigger
           value="list"
           className="
-            flex items-center gap-2 px-4 py-2 rounded-md transition-all
+            flex items-center gap-2 whitespace-normal px-2 sm:px-4 py-2 rounded-md transition-all
             data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white data-[state=active]:shadow-none
             text-gray-500 hover:text-gray-900
           "
@@ -35,7 +35,7 @@ export function ViewToggle({ view, onViewChange }: ViewToggleProps) {
         <TabsTrigger
           value="moodboard"
           className="
-            flex items-center gap-2 px-4 py-2 rounded-md transition-all
+            flex items-center gap-2 whitespace-normal px-2 sm:px-4 py-2 rounded-md transition-all
             data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white data-[state=active]:shadow-none
             text-gray-500 hover:text-gray-900
           "

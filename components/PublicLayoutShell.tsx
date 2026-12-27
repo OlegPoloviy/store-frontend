@@ -19,9 +19,10 @@ export function PublicLayoutShell({ children }: PublicLayoutShellProps) {
 
   return (
     <>
-      <Navbar supportDrawerOpen={isSupportOpen} />
+      <Navbar supportDrawerOpen={isSupportOpen}>
+        <OpenChatButton open={isSupportOpen} onOpenChange={setIsSupportOpen} />
+      </Navbar>
       {children}
-      <OpenChatButton open={isSupportOpen} onOpenChange={setIsSupportOpen} />
     </>
   );
 }

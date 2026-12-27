@@ -25,9 +25,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface NavbarProps {
   supportDrawerOpen?: boolean;
+  children: React.ReactNode;
 }
 
-export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
+export function Navbar({ supportDrawerOpen = false, children }: NavbarProps) {
   const { t, i18n } = useTranslation();
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
@@ -101,8 +102,9 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
   const formattedCartTotal = `${cartTotal.toLocaleString(i18n.language)} ${cartCurrency}`;
 
   return (
+    <>
     <nav
-      className={`fixed z-[100] w-full overflow-visible transition-all duration-300 ${
+      className={`fixed z-40 w-full overflow-visible transition-all duration-300 ${
         isHomePage
           ? "border-b-0 bg-transparent pt-3 sm:pt-4 lg:pt-5"
           : "border-b border-gray-200 bg-white"
@@ -112,12 +114,12 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
         <div
           className={`flex min-w-0 items-center justify-between ${
             isHomePage
-              ? "min-h-[88px] rounded-[30px] border border-white/70 bg-[#f7f4ef]/92 px-5 py-4 shadow-[0_10px_28px_rgba(70,61,50,0.06)] ring-1 ring-stone-200/35 backdrop-blur md:px-7"
+              ? "min-h-[88px] rounded-[30px] border border-white/70 bg-[#f7f4ef]/92 px-2 py-4 shadow-[0_10px_28px_rgba(70,61,50,0.06)] ring-1 ring-stone-200/35 backdrop-blur md:px-5"
               : "h-20"
-          } ${supportDrawerOpen ? "gap-4" : "gap-8"}`}
+          } gap-2 md:gap-4`}
         >
           {/* Logo Section */}
-          <Link href="/" className="min-w-0 shrink-0 group xl:min-w-[260px] min-[1800px]:min-w-[390px]">
+          <Link href="/" aria-label="Carpathians Furniture" className="min-w-0 shrink-0 group">
             <div className="flex items-center space-x-3">
               <div className="relative">
                 <Mountain className="h-8 w-8 text-gray-700 group-hover:text-gray-600 transition-colors duration-300" />
@@ -127,7 +129,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                   }`}
                 ></div>
               </div>
-              <div>
+              <div className="hidden min-[480px]:block">
                 <span className="block text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
                   Carpathians
                 </span>
@@ -137,14 +139,14 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               </div>
             </div>
             <p
-              className={`hidden min-[1800px]:block text-xs mt-1 ${
+              className={`hidden min-[2200px]:block max-w-72 text-xs mt-1 ${
                 isHomePage ? "text-stone-500" : "text-gray-500"
               }`}
             >{t("Handcrafted excellence • Custom designs • Sustainable materials")}</p>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-5 xl:flex 2xl:gap-8">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-4 text-sm xl:flex">
             <Link
               href="/products"
               className="relative whitespace-nowrap text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 group"
@@ -180,12 +182,12 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
 
           {/* Right Side Actions */}
           <div
-            className={`flex shrink-0 items-center gap-1 sm:gap-2 xl:ml-3 xl:gap-2 2xl:ml-6 2xl:gap-4 ${
+            className={`flex shrink-0 items-center gap-1 md:gap-2 ${
               supportDrawerOpen ? "lg:hidden" : ""
             }`}
           >
-            <LanguageSwitcher className="hidden sm:inline-flex" />
-            <ThemeToggle className="hidden sm:inline-flex" />
+            <LanguageSwitcher className="hidden md:inline-flex" />
+            <ThemeToggle className="hidden md:inline-flex" />
             {/* Enhanced Search */}
             <div
               className={`relative transition-all duration-300 ${
@@ -214,7 +216,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
+                className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-colors duration-200 group ${
                   isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
                 }`}
                 onClick={() => router.push(localizePath("/user/profile", i18n.language))}
@@ -223,7 +225,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                   size={20}
                   className="text-stone-600 group-hover:text-emerald-700 transition-colors duration-200"
                 />
-                <span className="text-sm font-medium text-stone-700 group-hover:text-emerald-700 transition-colors duration-200 hidden min-[1800px]:inline">
+                <span className="text-sm font-medium text-stone-700 group-hover:text-emerald-700 transition-colors duration-200 hidden min-[1800px]:inline max-w-24 truncate">
                   {user.user_metadata?.firstName}
                 </span>
               </Button>
@@ -231,7 +233,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
+                className={`flex items-center space-x-2 px-2 py-2 rounded-lg transition-colors duration-200 group ${
                   isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
                 }`}
                 onClick={() => router.push(localizePath("/register", i18n.language))}
@@ -249,7 +251,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               variant="ghost"
               size="sm"
               onClick={() => router.push(localizePath("/cart", i18n.language))}
-              className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
+              className={`relative flex items-center space-x-2 px-2 py-2 rounded-lg transition-colors duration-200 group ${
                 isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
               }`}
             >
@@ -264,10 +266,10 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                   </span>
                 )}
               </div>
-              <div className="hidden min-[1800px]:block">
+              <div className="hidden min-[2100px]:block">
                 <span className="text-sm font-medium text-stone-700 group-hover:text-emerald-700 transition-colors duration-200">{t("Cart")}</span>
                 <div className="text-xs text-stone-500">
-                  {cartCount > 0 ? formattedCartTotal : "Empty"}
+                  {cartCount > 0 ? formattedCartTotal : t("Empty")}
                 </div>
               </div>
             </Button>
@@ -275,7 +277,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
             <Button
               variant="ghost"
               size="sm"
-              className={`relative flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors duration-200 group ${
+              className={`relative flex items-center space-x-2 px-2 py-2 rounded-lg transition-colors duration-200 group ${
                 isHomePage ? "hover:bg-white/80" : "hover:bg-stone-50"
               }`}
               onClick={() => router.push(localizePath("/products/favorites", i18n.language))}
@@ -286,11 +288,12 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                   className="text-stone-600 group-hover:text-emerald-700 transition-colors duration-200"
                 />
               </div>
-              <div className="hidden min-[1800px]:block">
+              <div className="hidden min-[2100px]:block">
                 <span className="text-sm font-medium text-stone-700 group-hover:text-emerald-700 transition-colors duration-200">{t("Favorites")}</span>
               </div>
             </Button>
 
+            {children}
             {/* Mobile menu button */}
             <Sheet>
               <SheetTrigger asChild>
@@ -304,11 +307,11 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                   <Menu size={24} className="text-stone-600" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetContent side="right" className="w-[300px] max-w-full overflow-y-auto px-4 pt-7 sm:w-[400px]">
                 <div className="py-6">
                   <div className="mb-6">
                     <h2 className="text-lg font-semibold text-gray-900 mb-4">{t("Menu")}</h2>
-                    <div className="space-y-4 border-t border-stone-200 pt-4">
+                    <div className="flex flex-col gap-2 border-t border-stone-200 pt-4">
                       <Link href="/products">
                         <Button
                           variant="ghost"
@@ -375,8 +378,8 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
                       className="w-full justify-start text-left px-4 py-2 text-stone-700 hover:text-emerald-700 hover:bg-stone-50 rounded-lg transition-colors duration-200 font-medium"
                     >
                       <ShoppingCart size={20} className="mr-2 text-stone-600" />
-                      Cart ({cartCount}) -{" "}
-                      {cartCount > 0 ? formattedCartTotal : "Empty"}
+                      {t("Cart")} ({cartCount}) -{" "}
+                      {cartCount > 0 ? formattedCartTotal : t("Empty")}
                     </Button>
                   </div>
                 </div>
@@ -403,5 +406,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
         </div>
       </div>
     </nav>
+    <div aria-hidden="true" className="h-12 sm:hidden" />
+    </>
   );
 }

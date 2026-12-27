@@ -98,7 +98,7 @@ export function RegistrationForm() {
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -119,7 +119,7 @@ export function RegistrationForm() {
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -168,7 +168,7 @@ export function RegistrationForm() {
                           className="w-full"
                         />
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -209,7 +209,7 @@ export function RegistrationForm() {
                           </button>
                         </div>
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -244,7 +244,7 @@ export function RegistrationForm() {
                           </button>
                         </div>
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -274,7 +274,7 @@ export function RegistrationForm() {
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                      <FormMessage className="text-xs text-red-500" />
                     </FormItem>
                   )}
                 />
@@ -289,7 +289,7 @@ export function RegistrationForm() {
                         <FormControl>
                           <Input type="text" placeholder={t("City")} {...field} />
                         </FormControl>
-                        <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                        <FormMessage className="text-xs text-red-500" />
                       </FormItem>
                     )}
                   />
@@ -307,7 +307,7 @@ export function RegistrationForm() {
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                        <FormMessage className="text-xs text-red-500" />
                       </FormItem>
                     )}
                   />
@@ -321,7 +321,7 @@ export function RegistrationForm() {
                         <FormControl>
                           <Input type="text" placeholder={t("Country")} {...field} />
                         </FormControl>
-                        <FormMessage className="absolute top-full left-0 text-xs text-red-500 mt-1 opacity-100 transition-opacity duration-200" />
+                        <FormMessage className="text-xs text-red-500" />
                       </FormItem>
                     )}
                   />
@@ -332,10 +332,10 @@ export function RegistrationForm() {
             {/* Terms and Conditions */}
             <div className="flex items-start space-x-3 pt-4">
               <Checkbox id="terms" required />
-              <Label htmlFor="terms" className="text-sm text-gray-600">
-                I agree to the{" "}
+              <Label htmlFor="terms" className="block min-w-0 text-sm leading-relaxed text-gray-600 [overflow-wrap:anywhere]">
+                {t("I agree to the")}{" "}
                 <Link href="/terms" className="text-gray-900 hover:underline">{t("Terms of Service")}</Link>{" "}
-                and{" "}
+                {t("and")}{" "}
                 <Link href="/privacy" className="text-gray-900 hover:underline">{t("Privacy Policy")}</Link>
               </Label>
             </div>

@@ -9,9 +9,11 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <CatalogProgress>
+    <>
       <AdminNavbar />
-      <main className="min-h-screen bg-[#fbfaf8] pt-20">{children}</main>
-    </CatalogProgress>
+      <main className="min-h-screen bg-[#fbfaf8] pt-20">
+        <CatalogProgress>{children}</CatalogProgress>
+      </main>
+    </>
   );
 }

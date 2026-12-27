@@ -72,18 +72,18 @@ export function ProductActions({
   return (
     <div className="space-y-4">
       {/* Primary Actions */}
-      <div className="flex space-x-4">
+      <div className="flex flex-wrap gap-2">
         <Button
           disabled={outOfStock}
           onClick={handleAddToCart}
           size="lg"
-          className="flex-1"
+          className="min-w-0 flex-1 px-2 sm:px-5"
         >{t("Add to Cart")}</Button>
         <Button
           onClick={handleFavoriteToggle}
           variant="outline"
           size="lg"
-          className={`px-4 transition-colors ${
+          className={`size-10 px-0 transition-colors ${
             isFavorite
               ? "bg-red-50 border-red-300 hover:bg-red-100"
               : "hover:bg-gray-50"
@@ -100,7 +100,7 @@ export function ProductActions({
       </div>
 
       {/* Secondary Actions */}
-      <div className="flex space-x-4">
+      <div className="flex flex-wrap gap-2">
         <AddToCollectionButton productId={productId} />
       </div>
     </div>

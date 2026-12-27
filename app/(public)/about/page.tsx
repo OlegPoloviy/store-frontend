@@ -83,7 +83,7 @@ const workshopNotes = [
 export default async function AboutPage() {
   const { t } = await getServerTranslation();
   return (
-    <main className="min-h-screen bg-[#FAFAFA] text-stone-950">
+    <main className="min-h-screen bg-[#FAFAFA] text-stone-950 [overflow-wrap:anywhere] [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal">
       <section className="relative overflow-hidden px-3 pb-10 pt-40 sm:px-5 sm:pt-44 lg:px-8 lg:pt-48">
         <div className="absolute inset-0 -z-10 bg-[#d9d6d1]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.72),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(255,255,255,0.58),_transparent_28%)]" />
@@ -335,7 +335,7 @@ export default async function AboutPage() {
               <p className="mt-4 text-lg leading-8 text-stone-300">{t("Browse curated categories or start with our full product range to find furniture with the right material, scale and mood.")}</p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+            <div className="flex flex-col flex-wrap gap-3 sm:flex-row lg:justify-end">
               <Button
                 asChild
                 size="lg"

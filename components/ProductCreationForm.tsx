@@ -1025,7 +1025,7 @@ export function ProductCreationForm({
             </div>
 
             {/* Submit Button */}
-            <div className="flex gap-4 pt-4">
+            <div className="flex flex-col gap-4 pt-4 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
