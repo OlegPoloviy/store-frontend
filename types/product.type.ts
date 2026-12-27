@@ -19,6 +19,16 @@ export interface ProductCategory {
 export interface Product {
   seo?: CatalogSeo;
   id: string;
+  isPublished?: boolean;
+  locale?: string | null;
+  brand?: string | null;
+  mpn?: string | null;
+  gtin?: string | null;
+  identifierExists?: boolean | null;
+  availabilityDate?: string | null;
+  productionTimeMinDays?: number | null;
+  productionTimeMaxDays?: number | null;
+  productionDayType?: "BUSINESS" | "CALENDAR" | null;
   sku?: string | null;
   title: string;
   description: string;

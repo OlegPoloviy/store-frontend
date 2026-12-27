@@ -3,7 +3,8 @@ import { ArrowLeft, Award, Check, MessageCircle, Truck } from "lucide-react";
 import { ProductActions } from "@/components/ProductActions";
 import { ProductImageGallery } from "@/components/ProductImageGallery";
 import { SupportLink } from "@/components/chat/SupportLink";
-import { productPage, seo } from "@/lib/i18n/seo";
+import { merchantOffer } from "@/lib/merchant";
+import { productPage, seo, siteOrigin } from "@/lib/i18n/seo";
 import { catalogPath } from "@/lib/i18n/config";
 import { getServerTranslation } from "@/lib/i18n/server";
 import { ProductDescription, productDescriptionText } from "@/lib/util/productDescription";
@@ -26,7 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
 export default async function ProductPage({ params }: { params: Promise<{ productId: string }> }) {
   const { t, locale } = await getServerTranslation();
   const { productId } = await params;
-  const { product } = await productPage(productId);
+  const { product, paths } = await productPage(productId);
+  const offer = merchantOffer(product);
+  const availability = {
+    IN_STOCK: t("In stock"), OUT_OF_STOCK: t("Out of stock"),
+    PREORDER: t("Preorder"), BACKORDER: t("Available on backorder"),
+  }[product.availability ?? "IN_STOCK"];
   const category = product.category?.name;
   const categoryLabel = category?.split("/").at(-1)?.trim() || category;
   const categoryHref = category ? catalogPath(product.category) : "/products";
@@ -47,6 +53,24 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
         .formatRange(new Date(dispatch.earliestDate), new Date(dispatch.latestDate))
     : null;
   const description = productDescriptionText(product.description);
+  const structuredData = offer && paths[locale] && product.images?.length ? {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.seo?.h1 ?? product.title,
+    description,
+    image: product.images.map(image => image.url),
+    sku: product.sku ?? undefined,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
+    offers: {
+      "@type": "Offer",
+      url: await siteOrigin() + paths[locale],
+      price: offer.price,
+      priceCurrency: offer.priceCurrency,
+      availability: offer.availability,
+      availabilityStarts: offer.date,
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  } : null;
   const dimension = (value?: string | null) => value ? `${value} ${product.unitOfMeasure ?? "cm"}` : null;
   const assembly = product.assemblyRequired;
 
@@ -98,6 +122,9 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
 
   return (
     <main className="min-h-screen bg-background px-4 pb-24 pt-28 text-foreground sm:px-6 lg:px-8">
+      {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }} />}
       <div className="mx-auto max-w-7xl">
         <nav aria-label={t("Breadcrumb")} className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
           <Link href="/products" className="inline-flex items-center gap-2 hover:text-foreground">
@@ -142,6 +169,10 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                   </p>
                 )}
               </div>
+              <p className="text-sm font-medium">
+                {availability}
+                {offer?.date && " · " + new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(offer.date))}
+              </p>
               {madeToOrder && (
                 <div className="flex items-start gap-3 rounded-xl bg-muted/55 px-3 py-3 text-sm">
                   <Truck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -153,7 +184,7 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
                   </div>
                 </div>
               )}
-              <ProductActions productId={product.id} initialIsFavorite={product.isFavorite} />
+              <ProductActions outOfStock={product.availability === "OUT_OF_STOCK"} productId={product.id} initialIsFavorite={product.isFavorite} />
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4">

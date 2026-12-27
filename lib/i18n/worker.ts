@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { catalogSeo, serviceKey, type Row } from "./catalog";
-import { generateCatalogVersions, RateLimitError, retryDelay, type Target } from "./gemini";
+import { generateCatalogVersions, TemporaryGeminiError, retryDelay, type Target } from "./gemini";
 
 export type Task = Omit<Row, "locale"> & { locales: Target[] };
 type Progress = {
@@ -49,11 +49,19 @@ function leased(job: Checkpoint) {
   return job.lease_until && Date.parse(job.lease_until) > Date.now();
 }
 
-export async function jobStatus() {
+export async function jobStatus(origin?: string) {
   if (!serviceKey()) return null;
   const job = await readJob();
   const state = job.state;
   if (state.status === "idle") return null;
+  // Recover jobs paused by the old worker without replacing their queue or counters.
+  if (origin && !leased(job)) {
+    if (state.status === "paused" && /^Gemini HTTP (408|429|500|502|503|504)$/.test(state.error ?? "")) {
+      state.status = "running";
+      const revision = await checkpoint(job.revision, state, false);
+      if (revision) schedule(revision, origin);
+    } else if (state.status === "running") schedule(job.revision, origin);
+  }
   const { pending, ...progress } = state;
   return { ...progress, completed: state.total - pending.length,
     stalled: state.status === "running" && !leased(job) };
@@ -74,7 +82,11 @@ export async function startJob(tasks: Task[], origin: string) {
 
 export async function resumeJob(origin: string) {
   const job = await readJob();
-  if (!leased(job) && job.state.status === "running") schedule(job.revision, origin);
+  if (leased(job) || job.state.status !== "paused") return;
+  const revision = await checkpoint(job.revision, {
+    ...job.state, status: "running", retries: 0, error: undefined,
+  }, false);
+  if (revision) schedule(revision, origin);
 }
 
 function signature(revision: string) {
@@ -106,18 +118,22 @@ async function run(expected: string, origin: string) {
   let revision = await checkpoint(expected, state, true);
   const db = database();
   // Leave enough time for one in-flight generation and the next invocation.
-  const deadline = Date.now() + 120000;
+  const deadline = Date.now() + 100000;
   while (revision && state.pending.length) {
     const delay = Math.max(0, state.nextAt - Date.now());
     if (Date.now() >= deadline) {
       const next = await checkpoint(revision, state, false);
       if (next) {
         // The single-use revision is server-only. Never forward it to a redirect.
-        const result = await fetch(new URL("/api/catalog-worker", origin), {
-          method: "POST", headers: { Authorization: "Bearer " + next + "." + signature(next) },
-          redirect: "error", signal: AbortSignal.timeout(15000),
-        });
-        if (!result.ok) throw new Error("Worker restart failed: " + result.status);
+        for (let attempt = 0; attempt < 4; attempt++) {
+          if (attempt) await sleep(2000 * 2 ** attempt);
+          const result = await fetch(new URL("/api/catalog-worker", origin), {
+            method: "POST", headers: { Authorization: "Bearer " + next + "." + signature(next) },
+            redirect: "error", signal: AbortSignal.timeout(5000),
+          }).catch(() => null);
+          if (result?.ok) return;
+        }
+        throw new Error("Worker restart failed");
       }
       return;
     }
@@ -149,15 +165,15 @@ async function run(expected: string, origin: string) {
       }
       state.pending.shift();
       state.retries = 0;
+      delete state.error;
       if (!state.pending.length) state.status = "done";
     } catch (error) {
-      if (error instanceof RateLimitError) {
+      state.error = error instanceof Error ? error.message.slice(0, 160) : "Translation failed";
+      if (error instanceof TemporaryGeminiError) {
         state.nextAt = Date.now() + retryDelay(state.retries, error.retryAfterMs);
         state.retries++;
-      }
-      if (!(error instanceof RateLimitError) || state.retries > 5) {
+      } else {
         state.status = "paused";
-        state.error = error instanceof Error ? error.message.slice(0, 160) : "Translation failed";
       }
     }
     if (!revision) return;
