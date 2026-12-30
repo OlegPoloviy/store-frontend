@@ -25,10 +25,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface NavbarProps {
   supportDrawerOpen?: boolean;
-  children: React.ReactNode;
 }
 
-export function Navbar({ supportDrawerOpen = false, children }: NavbarProps) {
+export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
   const { t, i18n } = useTranslation();
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [user, setUser] = useState<SupabaseUser | null>(null);
@@ -293,7 +292,6 @@ export function Navbar({ supportDrawerOpen = false, children }: NavbarProps) {
               </div>
             </Button>
 
-            {children}
             {/* Mobile menu button */}
             <Sheet>
               <SheetTrigger asChild>

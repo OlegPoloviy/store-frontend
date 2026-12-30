@@ -58,7 +58,7 @@ export function AdminNavbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-4 text-center text-sm leading-tight 2xl:flex min-[2000px]:gap-6">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 text-center text-sm leading-tight [overflow-wrap:anywhere] xl:flex 2xl:gap-4 min-[2000px]:gap-6">
             <Link
               href="/dashboard"
               className="relative text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 group"
@@ -175,7 +175,7 @@ export function AdminNavbar() {
             </Button>
 
             {/* Link back to Storefront */}
-            <Link href="/" className="hidden 2xl:block">
+            <Link href="/" className="hidden xl:block max-w-40">
               <Button
                 variant="ghost"
                 size="sm"
@@ -191,7 +191,7 @@ export function AdminNavbar() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="2xl:hidden p-2 rounded-lg hover:bg-stone-50 transition-colors duration-200"
+                  className="xl:hidden p-2 rounded-lg hover:bg-stone-50 transition-colors duration-200"
                 >
                   <Menu size={24} className="text-stone-600" />
                 </Button>
