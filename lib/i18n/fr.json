@@ -761,5 +761,10 @@
   "Saved products": "Produits enregistrés",
   "Refresh the preview before retrying.": "Actualisez l’aperçu avant de réessayer.",
   "Processing": "Traitement en cours",
-  "Retry": "Réessayer"
+  "Retry": "Réessayer",
+  "Conflicting dimensions": "Dimensions contradictoires",
+  "Choose width × depth × height in cm. Existing measurements are protected. This does not edit titles or descriptions.": "Choisissez largeur × profondeur × hauteur en cm. Ce choix préserve les mesures existantes, les titres et les descriptions.",
+  "Skip measurements": "Ignorer les dimensions",
+  "Choose a size or skip measurements for each selected conflict.": "Choisissez ou ignorez les dimensions pour chaque conflit sélectionné.",
+  "Conflicting dimensions. Select a size or skip measurements.": "Dimensions contradictoires. Choisissez ou ignorez les dimensions."
 }

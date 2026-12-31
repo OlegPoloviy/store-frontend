@@ -1,5 +1,6 @@
 "use client";
 
+import { DimensionChoice } from "./DimensionChoice";
 import { DetailValues } from "./DetailValues";
 import { Check, Database, FileCheck, PackagePlus, Upload } from "lucide-react";
 import { useState } from "react";
@@ -40,7 +41,10 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
 
   const isJson = file?.name.toLowerCase().endsWith(".json");
   const canValidate = Boolean(file && (isJson || locale.trim()));
-  const canImport = report?.dryRun && report.valid === report.total && !report.errors.length;
+  const [choices, setChoices] = useState<Record<number, string>>({});
+  const conflicts = report?.preview?.details?.filter(row => row.sizeOptions?.length) ?? [];
+  const canImport = report?.dryRun && report.valid === report.total && !report.errors.length
+    && conflicts.every(item => choices[item.row]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (pending) return;
@@ -56,13 +60,14 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
   async function submit(dryRun: boolean) {
     if (!file || !canValidate || pending || (!dryRun && !canImport)) return;
     setError("");
-    if (dryRun) setReport(null);
+    if (dryRun) { setReport(null); setChoices({}); }
     setProgress(null);
     setPending(dryRun ? "validate" : "import");
 
     try {
       const form = new FormData();
       form.set("file", file);
+      if (!dryRun && conflicts.length) form.set("sizeChoices", JSON.stringify(choices));
       const query = new URLSearchParams({ dryRun: String(dryRun) });
       if (!isJson) {
         query.set("format", format);
@@ -209,6 +214,10 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
                 {t("{{total}} total · {{valid}} valid · {{imported}} imported", report)}
               </p>
             </div>
+            {conflicts.map(item => (
+              <DimensionChoice key={item.row} item={item} value={choices[item.row]}
+                onChange={key => setChoices(current => ({ ...current, [item.row]: key }))} />
+            ))}
             {report.preview?.details && (
               <details className="min-w-0">
                 <summary className="cursor-pointer font-medium">{t("Product Details")} · {report.preview.details.length}</summary>
@@ -229,7 +238,7 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
               <p className="text-muted-foreground">{t("The file has no UAH products to convert.")}</p>
             )}
             <ImportIssues label={t("Errors")} issues={report.errors} className="text-red-800" />
-            <ImportIssues label={t("Warnings")} issues={report.warnings} className="text-amber-900" />
+            <ImportIssues label={t("Warnings")} issues={report.warnings.filter(issue => issue.message !== "Conflicting dimensions. Select a size or skip measurements.")} className="text-amber-900" />
             {canImport && (
               <p className="text-stone-600">{t("Importing updates existing products with matching SKUs.")}</p>
             )}

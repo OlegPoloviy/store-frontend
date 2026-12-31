@@ -17,6 +17,11 @@ const convertedAmountSchema = z.object({
 });
 
 const detailSchema = z.object({
+  sizeOptions: z.array(z.object({
+    key: z.string(),
+    values: z.object({ width: z.number().optional(), depth: z.number().optional(), height: z.number().optional() }),
+    sources: z.array(z.string()),
+  })).optional(),
   title: z.string(),
   sku: z.string().nullish(),
   fields: z.record(z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
@@ -25,7 +30,7 @@ const detailSchema = z.object({
 const detailRow = detailSchema.extend({ id: z.string(), updatedAt: z.string() });
 export type ProductDetails = z.infer<typeof detailSchema>;
 export type DetailRow = z.infer<typeof detailRow>;
-export type DetailRequest = { id: string; updatedAt?: string; suggestions?: Record<string, string | string[]> };
+export type DetailRequest = { id: string; sizeChoice?: string; updatedAt?: string; suggestions?: Record<string, string | string[]> };
 
 export async function fillProductDetails(items: DetailRequest[], apply: boolean) {
   const response = await httpClient.post("/products/import/details", { items, apply });

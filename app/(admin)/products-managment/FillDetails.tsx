@@ -5,13 +5,14 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DimensionChoice } from "@/components/DimensionChoice";
 import { DetailValues } from "@/components/DetailValues";
 import { fillProductDetails, type DetailRow, type DetailRequest } from "@/lib/api/productApi";
 import type { Product } from "@/types/product.type";
 import { suggestProductDetails } from "./translate";
 
 type Row = DetailRow & Pick<DetailRequest, "suggestions">;
-const changed = (row: Row) => Object.keys(row.fields).length || Object.keys(row.seo).length;
+const changed = (row: Row) => row.sizeOptions?.length || Object.keys(row.fields).length || Object.keys(row.seo).length;
 const batch = 25;
 
 export function FillDetails({ products, refresh }: { products: Product[]; refresh: () => void }) {
@@ -22,10 +23,13 @@ export function FillDetails({ products, refresh }: { products: Product[]; refres
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [processed, setProcessed] = useState(0);
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const unresolved = rows.some(row => row.sizeOptions?.length && selected.includes(row.id) && !choices[row.id]);
   const available = rows.filter(changed).map(row => row.id);
 
   async function preview() {
     setRows([]);
+    setChoices({});
     setSelected([]);
     setError("");
     setProcessed(0);
@@ -36,7 +40,7 @@ export function FillDetails({ products, refresh }: { products: Product[]; refres
         data.push(...await fillProductDetails(products.slice(i, i + batch).map(({ id }) => ({ id })), false));
         setProcessed(data.length);
       }
-      setRows(data);
+      setRows(data.sort((a, b) => Number(!!b.sizeOptions) - Number(!!a.sizeOptions)));
     } catch {
       setError(t("Could not load product details."));
     } finally { setBusy(false); }
@@ -68,7 +72,7 @@ export function FillDetails({ products, refresh }: { products: Product[]; refres
     try {
       for (let i = 0; i < items.length; i += batch) {
         const group = items.slice(i, i + batch);
-        await fillProductDetails(group.map(({ id, updatedAt, suggestions }) => ({ id, updatedAt, suggestions })), true);
+        await fillProductDetails(group.map(({ id, updatedAt, suggestions }) => ({ id, updatedAt, suggestions, sizeChoice: choices[id] })), true);
         saved += group.length;
         setProcessed(saved);
       }
@@ -116,17 +120,25 @@ export function FillDetails({ products, refresh }: { products: Product[]; refres
                 <input type="checkbox" className="mt-1" aria-label={row.title}
                   disabled={busy || !changed(row)} checked={selected.includes(row.id)}
                   onChange={event => setSelected(event.target.checked ? [...selected, row.id] : selected.filter(id => id !== row.id))} />
-                <details className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1">
+                  <DimensionChoice item={row} disabled={busy} value={choices[row.id]}
+                    onChange={key => {
+                      setChoices(current => ({ ...current, [row.id]: key }));
+                      if (key !== "skip") setSelected(ids => ids.includes(row.id) ? ids : [...ids, row.id]);
+                    }} />
+                  <details>
                   <summary className="cursor-pointer break-words">{row.sku} · {row.title} ({Object.keys(row.fields).length + Object.keys(row.seo).length})</summary>
                   {changed(row) ? <DetailValues item={row} /> : <p className="py-2">{t("No additional details found.")}</p>}
                   <Button size="sm" variant="outline" disabled={busy || !!row.suggestions} onClick={() => suggest(row)}>
                     {t("Check with Gemini")}
                   </Button>
-                </details>
+                  </details>
+                </div>
               </div>
             ))}
           </div>
-          <Button disabled={busy || !selected.length} onClick={save}>{t("Save changes")} · {selected.length}</Button>
+          {unresolved && <p role="status" className="text-sm font-medium">{t("Choose a size or skip measurements for each selected conflict.")}</p>}
+          <Button disabled={busy || !selected.length || unresolved} onClick={save}>{t("Save changes")} · {selected.length}</Button>
         </>}
       </DialogContent>
     </Dialog>
