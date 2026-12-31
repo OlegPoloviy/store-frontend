@@ -8,8 +8,8 @@ export async function FooterSection() {
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
         <div className="space-y-2">
           <p className="text-xl font-semibold">Karpat Master</p>
-          <p lang="en" className="text-sm text-muted-foreground">
-            FOP Mykhailo Yevchak · Lviv Oblast, Ukraine
+          <p className="text-sm text-muted-foreground">
+            FOP Mykhailo Yevchak · {t("Lviv Oblast, Ukraine")}
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">

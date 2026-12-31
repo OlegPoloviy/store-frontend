@@ -41,7 +41,7 @@ export function ChatModal({ open, onOpenChange }: ChatModalProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
-      text: "Hello! How can I help you with our Carpathian furniture?",
+      text: "Hello! How can I help you with Karpat Master furniture?",
       sender: "support",
       timestamp: new Date(),
     },

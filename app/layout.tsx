@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerTranslation();
   return {
-    title: t("Carpatians furniture"),
+    title: "Karpat Master",
     description: t("Create your own comfortable space"),
     icons: {
       icon: [

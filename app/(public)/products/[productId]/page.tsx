@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
   const { product, paths } = await productPage((await params).productId);
   const description = productDescriptionText(product.description) || t("Furniture and washbasins from the Carpathians.");
   return seo(paths, locale,
-    product.seo?.metaTitle ?? product.title + " | " + t("Carpatians furniture"),
+    product.seo?.metaTitle ?? product.title + " | Karpat Master",
     product.seo?.metaDescription ?? product.title + " · " + description);
 }
 

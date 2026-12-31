@@ -112,7 +112,7 @@ export function merchantFeed(products: Product[], catalog: Awaited<ReturnType<ty
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
 <channel>
-<title>KarpatMaster (${locale})</title>
+<title>Karpat Master (${locale})</title>
 <link>${escapeXml(origin + localizePath("/", locale))}</link>
 <description>${channelNames[locale]}</description>
 <language>${locale}</language>

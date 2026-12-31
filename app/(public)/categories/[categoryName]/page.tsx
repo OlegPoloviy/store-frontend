@@ -9,7 +9,7 @@ type Props = { params: Promise<{ categoryName: string }> };
 export async function generateMetadata({ params }: Props) {
   const { t, locale } = await getServerTranslation();
   const { category, paths } = await categoryPage((await params).categoryName);
-  return seo(paths, locale, category.seo?.metaTitle ?? category.name + " | " + t("Carpatians furniture"),
+  return seo(paths, locale, category.seo?.metaTitle ?? category.name + " | Karpat Master",
     category.seo?.metaDescription || category.subtitle || category.name + " · " + t("Explore a refined selection of furniture pieces shaped around this collection."));
 }
 

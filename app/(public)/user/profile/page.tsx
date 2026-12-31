@@ -163,8 +163,8 @@ export default function UserProfile() {
 
   const profileName =
     [profile.firstName, profile.lastName].filter(Boolean).join(" ") ||
-    "Carpathians Member";
-  const initials = `${profile.firstName?.[0] || "C"}${profile.lastName?.[0] || "M"}`;
+    t("Karpat Master Member");
+  const initials = `${profile.firstName?.[0] || "K"}${profile.lastName?.[0] || "M"}`;
   const completionItems = [
     profile.firstName,
     profile.lastName,

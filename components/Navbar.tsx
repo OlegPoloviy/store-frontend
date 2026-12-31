@@ -118,7 +118,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
           } gap-2 md:gap-4`}
         >
           {/* Logo Section */}
-          <Link href="/" aria-label="Carpathians Furniture" className="min-w-0 shrink-0 group">
+          <Link href="/" aria-label="Karpat Master" className="min-w-0 shrink-0 group">
             <div className="flex items-center space-x-3">
               <div className="relative">
                 <Mountain className="h-8 w-8 text-gray-700 group-hover:text-gray-600 transition-colors duration-300" />
@@ -130,10 +130,10 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
               </div>
               <div className="hidden min-[480px]:block">
                 <span className="block text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
-                  Carpathians
+                  Karpat
                 </span>
                 <span className="block text-sm font-semibold text-gray-600 -mt-1">
-                  FURNITURE
+                  Master
                 </span>
               </div>
             </div>

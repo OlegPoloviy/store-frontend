@@ -9,7 +9,7 @@ import { Product } from "@/types/product.type";
 import { Category } from "@/types/category.type";
 
 export function generateMetadata() {
-  return staticSeo("/", "Carpatians furniture", "Furniture and washbasins from the Carpathians.");
+  return staticSeo("/", "Karpat Master", "Furniture and washbasins from the Carpathians.");
 }
 
 export default async function HomePage() {

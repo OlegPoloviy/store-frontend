@@ -10,7 +10,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "./ui/carousel";
-import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import Link from "next/link";
 import { Truck, Clock, Shield } from "lucide-react";
@@ -44,7 +43,7 @@ export function Hero({ categories }: HeroProps) {
     return (
       <section className="relative min-h-[600px] flex items-center justify-center bg-stone-50">
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-stone-800">{t("Welcome to Carpathians")}</h1>
+          <h1 className="text-4xl font-bold text-stone-800">{t("Welcome to Karpat Master")}</h1>
           <p className="text-stone-600">{t("Discover handcrafted furniture for your home.")}</p>
         </div>
       </section>
