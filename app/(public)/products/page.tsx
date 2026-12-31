@@ -4,7 +4,8 @@ import { ProductsList } from "@/components/ProductsList";
 import { productsApiServer } from "@/lib/api/productApi.server";
 import { Product } from "@/types/product.type";
 import { getServerTranslation } from "@/lib/i18n/server";
-import { productDescriptionText } from "@/lib/util/productDescription";
+import { productFields } from "@/lib/productSearch.server";
+import { searchProducts } from "@/lib/productSearch";
 import Link from "@/components/StoreLink";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -26,11 +27,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const catalog = await translations(withCategories(products), locale);
   products = products.map(item => catalog.product(item, locale));
   if (query) {
-    const term = query.toLowerCase();
-    products = products.filter((product) => [
-      product.title, product.sku, product.uniqueIdentifier, product.category?.name,
-      product.primaryMaterial, product.color, productDescriptionText(product.description),
-    ].some((value) => value?.toLowerCase().includes(term)));
+    const index = products.map(product => ({ product, fields: productFields(product) }));
+    products = searchProducts(index, query).map(match => match.product);
   }
 
   return (

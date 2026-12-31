@@ -1,7 +1,9 @@
-import { catalogPath, localizePath } from "@/lib/i18n/config";
+import { ProductSearch } from "./ProductSearch";
+import { productFields } from "@/lib/productSearch.server";
+import { catalogPath } from "@/lib/i18n/config";
 import Image from "next/image";
 import Link from "@/components/StoreLink";
-import { ArrowRight, Layers, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, Layers, MessageCircle } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { SupportLink } from "@/components/chat/SupportLink";
 import { Button } from "@/components/ui/button";
@@ -48,11 +50,13 @@ export async function HomeShowcase({ categories, products, latestProducts }: {
         </div>
       </section>
 
-      <form action={localizePath("/products", locale)} role="search" className="flex items-center gap-2 rounded-2xl border border-border bg-card p-2.5 sm:p-3">
-        <Search aria-hidden="true" className="ml-2 size-5 shrink-0 text-muted-foreground" />
-        <input type="search" name="q" aria-label={t("Search furniture...")} placeholder={t("Search furniture...")} className="h-10 min-w-0 flex-1 rounded-lg bg-transparent px-2 text-sm outline-ring focus-visible:outline-2" />
-        <Button type="submit" className="rounded-xl">{t("Search")}</Button>
-      </form>
+      <ProductSearch locale={locale} items={products.map(product => ({
+        href: catalogPath(product),
+        title: product.title,
+        image: (product.images?.find(image => image.isMain) ?? product.images?.[0])?.url,
+        price: [product.price, product.currency].join(" "),
+        fields: productFields(product),
+      }))} />
 
       {catalogCategories.length > 0 && (
         <section id="shop-categories" aria-labelledby="categories-heading" className="scroll-mt-32">
