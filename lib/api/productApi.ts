@@ -16,6 +16,22 @@ const convertedAmountSchema = z.object({
   rate: z.string(),
 });
 
+const detailSchema = z.object({
+  title: z.string(),
+  sku: z.string().nullish(),
+  fields: z.record(z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
+  seo: z.record(z.record(z.string())),
+});
+const detailRow = detailSchema.extend({ id: z.string(), updatedAt: z.string() });
+export type ProductDetails = z.infer<typeof detailSchema>;
+export type DetailRow = z.infer<typeof detailRow>;
+export type DetailRequest = { id: string; updatedAt?: string; suggestions?: Record<string, string | string[]> };
+
+export async function fillProductDetails(items: DetailRequest[], apply: boolean) {
+  const response = await httpClient.post("/products/import/details", { items, apply });
+  return z.array(detailRow).parse(response.data);
+}
+
 const importReportSchema = z.object({
   total: z.number().int().nonnegative(),
   valid: z.number().int().nonnegative(),
@@ -24,6 +40,7 @@ const importReportSchema = z.object({
   errors: z.array(importIssueSchema),
   warnings: z.array(importIssueSchema),
   preview: z.object({
+    details: z.array(detailSchema.extend({ row: z.number(), locale: z.string() })).optional(),
     newCount: z.number().int().nonnegative(),
     updatedCount: z.number().int().nonnegative(),
     unchangedCount: z.number().int().nonnegative(),
@@ -205,7 +222,7 @@ export const productsApi = {
     try {
       const response = await httpClient.get(`/favorites/status/${productId}`);
       return response.data.isFavorite;
-    } catch (error) {
+    } catch {
       return false;
     }
   },

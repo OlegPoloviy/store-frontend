@@ -19,9 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ productId
   const { t, locale } = await getServerTranslation();
   const { product, paths } = await productPage((await params).productId);
   const description = productDescriptionText(product.description) || t("Furniture and washbasins from the Carpathians.");
+  const imported = product.translations?.[locale] ??
+    (product.locale?.split("-")[0] === locale ? product.translations?.[product.locale] : undefined);
   return seo(paths, locale,
-    product.seo?.metaTitle ?? product.title + " | Karpat Master",
-    product.seo?.metaDescription ?? product.title + " · " + description);
+    product.seo?.metaTitle ?? imported?.metaTitle ?? product.title + " | Karpat Master",
+    product.seo?.metaDescription ?? imported?.metaDescription ?? product.title + " · " + description);
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ productId: string }> }) {

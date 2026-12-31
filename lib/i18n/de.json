@@ -750,5 +750,16 @@
   "Lviv Oblast, Ukraine": "Oblast Lwiw, Ukraine",
   "Welcome to Karpat Master": "Willkommen bei Karpat Master",
   "Karpat Master Member": "Mitglied bei Karpat Master",
-  "Hello! How can I help you with Karpat Master furniture?": "Hallo! Wie kann ich Ihnen bei Fragen zu den Möbeln von Karpat Master helfen?"
+  "Hello! How can I help you with Karpat Master furniture?": "Hallo! Wie kann ich Ihnen bei Fragen zu den Möbeln von Karpat Master helfen?",
+  "Fill missing details": "Fehlende Angaben ergänzen",
+  "Only empty fields in filtered products will be filled. Review before saving. Gemini sends one product title and description per click and may incur charges.": "Nur leere Felder der gefilterten Produkte werden ergänzt. Vor dem Speichern prüfen. Jeder Klick auf Gemini übermittelt Titel und Beschreibung eines Produkts und kann Kosten verursachen.",
+  "Check sink measurements in width × depth × height order. Refresh catalog translations after changing text.": "Waschbeckenmaße in der Reihenfolge Breite × Tiefe × Höhe prüfen. Nach Textänderungen die Katalogübersetzungen aktualisieren.",
+  "Check with Gemini": "Mit Gemini prüfen",
+  "Could not load product details.": "Produktdetails konnten nicht geladen werden.",
+  "No additional details found.": "Keine weiteren Angaben gefunden.",
+  "Gemini unavailable. Local results are still available.": "Gemini ist nicht verfügbar. Lokale Ergebnisse bleiben verfügbar.",
+  "Saved products": "Gespeicherte Produkte",
+  "Refresh the preview before retrying.": "Vor dem erneuten Versuch die Vorschau aktualisieren.",
+  "Processing": "Wird verarbeitet",
+  "Retry": "Erneut versuchen"
 }

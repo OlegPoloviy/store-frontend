@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ImageOff, PackagePlus, Pencil, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { productsApi } from "@/lib/api/productApi";
 import { categoryApi } from "@/lib/api/category.api";
+import { SavedDetails } from "@/components/DetailValues";
+import { FillDetails } from "./FillDetails";
 import { ProductImportDialog } from "@/components/ProductImportDialog";
 import { ProductExportDialog } from "@/components/ProductExportDialog";
 import { productDescriptionEditorText, productDescriptionText } from "@/lib/util/productDescription";
@@ -34,14 +36,14 @@ export default function ProductsManagmentPage() {
   const [sort, setSort] = useState<SortOption>("newest");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-  useEffect(() => { void getAllProducts(); }, []);
-
-  async function getAllProducts() {
+  const getAllProducts = useCallback(async () => {
     setIsLoading(true);
     try { setProducts(await productsApi.getAll()); }
     catch (error) { console.error("Error fetching products:", error); toast.error(t("Failed to load products")); }
     finally { setIsLoading(false); }
-  }
+  }, [t]);
+
+  useEffect(() => { void getAllProducts(); }, [getAllProducts]);
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(products.map((product) => product.category?.name).filter(Boolean)))], [products]);
   const visibleProducts = useMemo(() => {
@@ -62,7 +64,7 @@ export default function ProductsManagmentPage() {
     catch (error) { console.error("Error deleting product:", error); toast.error(t("Failed to delete product")); }
   }
 
-  return <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-9" onClickCapture={(event) => { const link = (event.target as HTMLElement).closest('a[href*="/edit"]'); if (!link) return; const product = products.find((item) => link.getAttribute("href")?.includes(item.id)); if (product) { event.preventDefault(); setEditingProduct(product); } }}>
+  return <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-9" onClickCapture={(event) => { const link = (event.target as HTMLElement).closest('a[href*="/edit"]'); if (!link || link.hasAttribute('data-full-editor')) return; const product = products.find((item) => link.getAttribute("href")?.includes(item.id)); if (product) { event.preventDefault(); setEditingProduct(product); } }}>
     <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">{t("Catalog")}</p>
@@ -72,6 +74,7 @@ export default function ProductsManagmentPage() {
       <div className="flex min-w-0 flex-wrap gap-2">
         <TranslateCatalog products={products} />
         <ProductExportDialog />
+        <FillDetails products={visibleProducts} refresh={() => void getAllProducts()} />
         <ProductImportDialog onImported={() => void getAllProducts()} />
         <Button asChild className="rounded-full bg-stone-950 px-5 text-white hover:bg-stone-800">
           <Link href="/products-managment/create"><PackagePlus />{t("Add product")}</Link>
@@ -98,7 +101,7 @@ function QuickEditor({ product, onOpenChange, onSaved }: { product: Product | nu
   const [saving, setSaving] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => { if (product) setValues({ title: product.title || "", description: productDescriptionEditorText(product.description), price: product.price || "", currency: product.currency || "USD", categoryId: product.categoryId || product.category?.id || "", material: product.primaryMaterial ?? product.material ?? "", color: product.color || "", width: product.width || "", height: product.height || "", depth: product.depth || "", unitOfMeasure: product.unitOfMeasure || "cm", uniqueIdentifier: product.uniqueIdentifier || "" }); }, [product]);
-  useEffect(() => { void categoryApi.getAll().then((data) => setCategories(data as ProductCategory[])).catch(() => toast.error(t("Failed to load categories"))); }, []);
+  useEffect(() => { void categoryApi.getAll().then((data) => setCategories(data as ProductCategory[])).catch(() => toast.error(t("Failed to load categories"))); }, [t]);
   const setValue = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }));
   async function save() {
     const { description, uniqueIdentifier, categoryId, ...fields } = values;
@@ -123,7 +126,14 @@ function QuickEditor({ product, onOpenChange, onSaved }: { product: Product | nu
     catch (error) { console.error("Product update error:", error); toast.error(t("Failed to update product")); }
     finally { setSaving(false); }
   }
-  return <Sheet open={Boolean(product)} onOpenChange={onOpenChange}><SheetContent side="right" className="w-full gap-0 overflow-y-auto border-stone-200 bg-[#fbfaf8] p-0 sm:max-w-xl"><SheetHeader className="border-b border-stone-200 bg-white px-6 py-6 text-left"><SheetTitle className="pr-8 text-xl tracking-tight">{t("Edit product")}</SheetTitle><SheetDescription className="truncate">{product?.title || t("Update catalog details")}</SheetDescription></SheetHeader><div className="space-y-6 px-6 py-6"><section className="space-y-4"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{t("Essentials")}</p><Field label="Product title"><Input value={values.title || ""} onChange={(e) => setValue("title", e.target.value)} /></Field><Field label="Description"><textarea value={values.description || ""} onChange={(e) => setValue("description", e.target.value)} className="min-h-24 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-stone-400" /></Field><div className="grid grid-cols-2 gap-3"><Field label="Price"><Input value={values.price || ""} onChange={(e) => setValue("price", e.target.value)} inputMode="decimal" /></Field><Field label="Currency"><select value={values.currency || "USD"} onChange={(e) => setValue("currency", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-3 text-sm">{[...new Set(["USD", "EUR", "GBP", "UAH", values.currency].filter(Boolean))].map((currency) => <option key={currency}>{currency}</option>)}</select></Field></div><Field label="Category"><select value={values.categoryId || ""} onChange={(e) => setValue("categoryId", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-3 text-sm"><option value="">{t("Select category")}</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field></section><section className="space-y-4 border-t border-stone-200 pt-6"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{t("Details")}</p><div className="grid grid-cols-2 gap-3"><Field label="Material"><Input value={values.material || ""} onChange={(e) => setValue("material", e.target.value)} /></Field><Field label="Color"><Input value={values.color || ""} onChange={(e) => setValue("color", e.target.value)} /></Field></div><div className="grid grid-cols-4 gap-2"><Field label="Width"><Input value={values.width || ""} onChange={(e) => setValue("width", e.target.value)} /></Field><Field label="Height"><Input value={values.height || ""} onChange={(e) => setValue("height", e.target.value)} /></Field><Field label="Depth"><Input value={values.depth || ""} onChange={(e) => setValue("depth", e.target.value)} /></Field><Field label="Unit"><select value={values.unitOfMeasure || "cm"} onChange={(e) => setValue("unitOfMeasure", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-2 text-sm">{[...new Set(["cm", "in", "mm", values.unitOfMeasure].filter(Boolean))].map((unit) => <option key={unit}>{unit}</option>)}</select></Field></div><Field label="SKU / product code"><Input value={product?.sku ?? values.uniqueIdentifier ?? ""} readOnly={Boolean(product?.sku)} onChange={(e) => setValue("uniqueIdentifier", e.target.value)} /></Field></section></div><SheetFooter className="sticky bottom-0 border-t border-stone-200 bg-white p-4 sm:flex-row"><Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full">{t("Cancel")}</Button><Button onClick={save} disabled={saving} className="rounded-full bg-stone-950 text-white hover:bg-stone-800">{saving ? t("Saving…") : t("Save changes")}</Button></SheetFooter></SheetContent></Sheet>;
+  return <Sheet open={Boolean(product)} onOpenChange={onOpenChange}><SheetContent side="right" className="w-full gap-0 overflow-y-auto border-stone-200 bg-[#fbfaf8] p-0 sm:max-w-xl"><SheetHeader className="border-b border-stone-200 bg-white px-6 py-6 text-left"><SheetTitle className="pr-8 text-xl tracking-tight">{t("Edit product")}</SheetTitle><SheetDescription className="truncate">{product?.title || t("Update catalog details")}</SheetDescription></SheetHeader><div className="space-y-6 px-6 py-6"><section className="space-y-4"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{t("Essentials")}</p><Field label="Product title"><Input value={values.title || ""} onChange={(e) => setValue("title", e.target.value)} /></Field><Field label="Description"><textarea value={values.description || ""} onChange={(e) => setValue("description", e.target.value)} className="min-h-24 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-stone-400" /></Field><div className="grid grid-cols-2 gap-3"><Field label="Price"><Input value={values.price || ""} onChange={(e) => setValue("price", e.target.value)} inputMode="decimal" /></Field><Field label="Currency"><select value={values.currency || "USD"} onChange={(e) => setValue("currency", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-3 text-sm">{[...new Set(["USD", "EUR", "GBP", "UAH", values.currency].filter(Boolean))].map((currency) => <option key={currency}>{currency}</option>)}</select></Field></div><Field label="Category"><select value={values.categoryId || ""} onChange={(e) => setValue("categoryId", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-3 text-sm"><option value="">{t("Select category")}</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field></section><section className="space-y-4 border-t border-stone-200 pt-6"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{t("Details")}</p><div className="grid grid-cols-2 gap-3"><Field label="Material"><Input value={values.material || ""} onChange={(e) => setValue("material", e.target.value)} /></Field><Field label="Color"><Input value={values.color || ""} onChange={(e) => setValue("color", e.target.value)} /></Field></div><div className="grid grid-cols-4 gap-2"><Field label="Width"><Input value={values.width || ""} onChange={(e) => setValue("width", e.target.value)} /></Field><Field label="Height"><Input value={values.height || ""} onChange={(e) => setValue("height", e.target.value)} /></Field><Field label="Depth"><Input value={values.depth || ""} onChange={(e) => setValue("depth", e.target.value)} /></Field><Field label="Unit"><select value={values.unitOfMeasure || "cm"} onChange={(e) => setValue("unitOfMeasure", e.target.value)} className="h-9 w-full rounded-md border border-stone-200 bg-white px-2 text-sm">{[...new Set(["cm", "in", "mm", values.unitOfMeasure].filter(Boolean))].map((unit) => <option key={unit}>{unit}</option>)}</select></Field></div><Field label="SKU / product code"><Input value={product?.sku ?? values.uniqueIdentifier ?? ""} readOnly={Boolean(product?.sku)} onChange={(e) => setValue("uniqueIdentifier", e.target.value)} /></Field></section>
+      {product && <>
+        <SavedDetails product={product} />
+        <Link data-full-editor href={`/products-managment/${product.id}/edit`} className="block text-sm font-medium underline underline-offset-4">
+          {t("Edit product")} · {t("Product Details")} →
+        </Link>
+      </>}
+    </div><SheetFooter className="sticky bottom-0 border-t border-stone-200 bg-white p-4 sm:flex-row"><Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full">{t("Cancel")}</Button><Button onClick={save} disabled={saving} className="rounded-full bg-stone-950 text-white hover:bg-stone-800">{saving ? t("Saving…") : t("Save changes")}</Button></SheetFooter></SheetContent></Sheet>;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) { const { t } = useTranslation(); return <label className="block space-y-1.5 text-sm font-medium text-stone-700"><span>{t(label)}</span>{children}</label>; }

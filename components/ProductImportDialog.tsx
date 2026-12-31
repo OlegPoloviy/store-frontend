@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailValues } from "./DetailValues";
 import { Check, Database, FileCheck, PackagePlus, Upload } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState("auto");
-  const [locale, setLocale] = useState("en-GB");
+  const [locale, setLocale] = useState("auto");
   const [report, setReport] = useState<ProductImportReport | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState<"validate" | "import" | null>(null);
@@ -156,7 +157,7 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
               </label>
               <Input
                 id="product-import-locale"
-                placeholder="uk, en-GB, de"
+                placeholder="auto, uk, en-GB, de"
                 value={locale}
                 required
                 disabled={Boolean(pending)}
@@ -208,6 +209,20 @@ export function ProductImportDialog({ onImported }: { onImported: () => void }) 
                 {t("{{total}} total · {{valid}} valid · {{imported}} imported", report)}
               </p>
             </div>
+            {report.preview?.details && (
+              <details className="min-w-0">
+                <summary className="cursor-pointer font-medium">{t("Product Details")} · {report.preview.details.length}</summary>
+                <p className="mt-2 text-xs">{t("Check sink measurements in width × depth × height order. Refresh catalog translations after changing text.")}</p>
+                <div className="mt-2 max-h-80 overflow-y-auto">
+                  {report.preview.details.map(item => (
+                    <details key={item.row} className="border-b py-2">
+                      <summary className="cursor-pointer break-words">{item.sku} · {item.locale} · {item.title}</summary>
+                      <DetailValues item={item} />
+                    </details>
+                  ))}
+                </div>
+              </details>
+            )}
             {report.preview && <CatalogPreview preview={report.preview} />}
             {report.conversion && <CurrencyPreview conversion={report.conversion} locale={i18n.language} />}
             {convertCurrency && report.valid === report.total && !report.conversion && (

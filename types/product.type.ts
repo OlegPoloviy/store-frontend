@@ -21,6 +21,12 @@ export interface Product {
   id: string;
   isPublished?: boolean;
   locale?: string | null;
+  translations?: Record<string, {
+    metaTitle?: string;
+    metaDescription?: string;
+    metaKeywords?: string;
+    shortDescription?: string;
+  }> | null;
   brand?: string | null;
   mpn?: string | null;
   gtin?: string | null;
