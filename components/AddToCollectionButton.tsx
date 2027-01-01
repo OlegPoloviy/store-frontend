@@ -110,7 +110,7 @@ export function AddToCollectionButton({
                 <p className="text-gray-500 mb-6">{t("Create your first collection to organize your favorite products")}</p>
                 <Button
                   onClick={handleCreateCollection}
-                  className="bg-gray-900 hover:bg-gray-800"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   <FolderPlus className="w-4 h-4 mr-2" />{t("Create First Collection")}</Button>
               </div>
@@ -123,7 +123,7 @@ export function AddToCollectionButton({
                     onClick={() => handleCollectionClick(collection.id)}
                     className={`w-full flex items-center justify-between p-4 rounded-lg border-2 transition-all hover:border-gray-300 ${
                       selectedCollections.includes(collection.id)
-                        ? "border-gray-900 bg-gray-50"
+                        ? "border-primary bg-gray-50"
                         : "border-gray-200 bg-white"
                     }`}
                   >

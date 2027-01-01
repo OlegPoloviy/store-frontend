@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { useDraggable } from "@dnd-kit/core";
 import { Product } from "@/types/product.type";
 import Image from "next/image";
@@ -14,6 +15,7 @@ interface SidebarItemProps {
 }
 
 export function SidebarItem({ product, onAdd }: SidebarItemProps) {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `sidebar-${product.id}`,
     data: { type: "sidebar", product },
@@ -58,7 +60,7 @@ export function SidebarItem({ product, onAdd }: SidebarItemProps) {
       <p className="text-xs text-center text-gray-500 mt-1">
         {product.price} {product.currency}
       </p>
-      <button type="button" aria-label={`Add ${product.title} to board`} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onAdd?.(product); }} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white text-stone-900 opacity-0 shadow-md transition-opacity group-hover:opacity-100 focus:opacity-100"><Plus size={17} /></button>
+      <button type="button" aria-label={t("Add {{title}} to board", { title: product.title })} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onAdd?.(product); }} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white text-stone-900 opacity-0 [@media(hover:none)]:opacity-100 shadow-md transition-opacity group-hover:opacity-100 focus:opacity-100"><Plus size={17} /></button>
     </div>
   );
 }

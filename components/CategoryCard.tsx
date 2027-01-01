@@ -34,7 +34,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
             />
           ) : (
             <div
-              className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.95),_rgba(231,226,218,0.92)_45%,_rgba(212,206,198,0.9))] transition-transform duration-500 group-hover:scale-105"
+              className="relative flex h-full w-full items-center justify-center overflow-hidden dark:bg-none bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.95),_rgba(231,226,218,0.92)_45%,_rgba(212,206,198,0.9))] transition-transform duration-500 group-hover:scale-105"
             >
               <div className="absolute inset-0 opacity-20">
                 <div className="absolute left-6 top-6 h-10 w-10 rounded-full border border-stone-300"></div>

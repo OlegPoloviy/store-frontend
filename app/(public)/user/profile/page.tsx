@@ -183,7 +183,7 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-screen bg-[#d9d6d1] px-4 py-32 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.72),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(255,255,255,0.58),_transparent_28%)]" />
+      <div className="absolute inset-0 -z-10 dark:bg-none bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.72),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(255,255,255,0.58),_transparent_28%)]" />
       <div className="mx-auto max-w-[1480px]">
         <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr]">
           <Card className="rounded-[32px] border border-white/60 bg-[#f7f4ef]/92 py-0 shadow-[0_24px_80px_rgba(70,61,50,0.12)] backdrop-blur">

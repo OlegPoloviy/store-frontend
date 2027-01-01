@@ -90,7 +90,7 @@ export function ExportDialog({
                   disabled={loading}
                   className={`w-full p-4 rounded-lg border-2 text-left transition-all ${
                     selectedFormat === format.value
-                      ? "border-gray-900 bg-gray-50"
+                      ? "border-primary bg-gray-50"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -100,12 +100,12 @@ export function ExportDialog({
                         {format.label}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
-                        {format.description}
+                        {t(format.description)}
                       </p>
                     </div>
                     {selectedFormat === format.value && (
-                      <div className="w-5 h-5 rounded-full bg-gray-900 flex items-center justify-center">
-                        <div className="w-2 h-2 rounded-full bg-white" />
+                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                        <div className="w-2 h-2 rounded-full bg-primary-foreground" />
                       </div>
                     )}
                   </div>
@@ -130,7 +130,7 @@ export function ExportDialog({
                 value={quality}
                 onChange={(e) => setQuality(Number(e.target.value))}
                 disabled={loading}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-900"
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
               />
               <div className="flex justify-between text-xs text-gray-400">
                 <span>{t("Smaller file")}</span>
@@ -140,8 +140,8 @@ export function ExportDialog({
           )}
 
           {/* Preview Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-800">{t("💡 The image will be exported at 2x resolution for better quality")}</p>
+          <div className="bg-muted border border-border rounded-lg p-3">
+            <p className="text-xs text-foreground">{t("💡 The image will be exported at 2x resolution for better quality")}</p>
           </div>
         </div>
 
@@ -155,7 +155,7 @@ export function ExportDialog({
           <Button
             onClick={handleExport}
             disabled={loading || !filename.trim()}
-            className="bg-gray-900 hover:bg-gray-800"
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
             {loading ? (
               <>

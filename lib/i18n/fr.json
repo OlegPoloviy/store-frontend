@@ -801,5 +801,8 @@
   "Last name must be at least 2 characters": "Le nom est trop court.",
   "Select a country": "Sélectionnez un pays",
   "International shipments use DDU/DAP. The buyer pays any import duties and taxes.": "Les envois internationaux sont soumis aux conditions DDU/DAP. Les éventuels droits de douane et taxes à l’importation sont à la charge de l’acheteur.",
-  "Privacy Policy (agreement)": "Politique de confidentialité"
+  "Privacy Policy (agreement)": "Politique de confidentialité",
+  "Unsplash License": "Licence Unsplash",
+  "Remove {{title}}": "Retirer {{title}}",
+  "Add {{title}} to board": "Ajouter {{title}} au tableau"
 }
