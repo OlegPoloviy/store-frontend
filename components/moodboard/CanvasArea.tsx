@@ -24,7 +24,7 @@ export const CanvasArea = forwardRef<HTMLDivElement, CanvasAreaProps>(
     const { t } = useTranslation();
     const { setNodeRef, isOver } = useDroppable({ id: "canvas-area" });
     const scenePhoto = scene === "kitchen" ? "/images/moodboard/kitchen-empty.jpg" : scene === "bathroom" ? "/images/moodboard/bathroom-empty.jpg" : scene === "living" ? "/images/moodboard/living-empty.jpg" : null;
-    const sceneAuthor = scene === "kitchen" ? "Alex Tyson" : scene === "bathroom" ? "Christa Grover" : scene === "living" ? "Lisa Anna" : null;
+    const sceneAuthor = scene === "kitchen" ? "Alex Tyson" : scene === "living" ? "Lisa Anna" : null;
 
     return (
       <div
@@ -36,7 +36,7 @@ export const CanvasArea = forwardRef<HTMLDivElement, CanvasAreaProps>(
         onPointerDown={(event) => { if (event.target === event.currentTarget) onSelect(null); }}
         className={`relative w-full overflow-hidden rounded-[24px] border transition-all ${expanded ? "mx-auto" : "min-h-[620px]"} ${isOver ? "border-amber-700 ring-4 ring-amber-300/40" : "border-stone-200"}`}
         style={expanded ? {
-          aspectRatio: scene === "bathroom" ? "2 / 3" : scene === "kitchen" || scene === "living" ? "1600 / 1067" : scene === "custom" && customBackgroundRatio ? String(customBackgroundRatio) : "16 / 9",
+          aspectRatio: scene === "bathroom" ? "3 / 2" : scene === "kitchen" || scene === "living" ? "1600 / 1067" : scene === "custom" && customBackgroundRatio ? String(customBackgroundRatio) : "16 / 9",
           maxWidth: expandedMaxWidth,
         } : undefined}
       >
@@ -49,7 +49,9 @@ export const CanvasArea = forwardRef<HTMLDivElement, CanvasAreaProps>(
           ) : scenePhoto ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={scenePhoto} alt="" className={`h-full w-full ${expanded ? "object-contain" : "object-cover"}`} style={!expanded && scene === "bathroom" ? { objectPosition: "center 70%" } : undefined} />
+              <img src={scenePhoto} alt="" className={expanded
+                ? "h-full w-full object-contain"
+                : "absolute bottom-0 h-[136%] w-full object-cover object-[50%_65%]"} />
               <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-stone-950/15" />
             </>
           ) : (
@@ -57,9 +59,9 @@ export const CanvasArea = forwardRef<HTMLDivElement, CanvasAreaProps>(
           )}
         </div>
         <div className="pointer-events-none absolute left-5 top-5 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-700 backdrop-blur-sm" data-export-ignore="true">Your space · {scene}</div>
-        {scenePhoto && <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-white/75 px-2 py-1 text-[9px] text-stone-700 backdrop-blur-sm">Photo: {sceneAuthor} / Unsplash</div>}
+        {sceneAuthor && <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-white/75 px-2 py-1 text-[9px] text-stone-700 backdrop-blur-sm">Photo: {sceneAuthor} / Unsplash</div>}
         {items.map((item) => <CanvasItem key={item.uniqueId} item={item} selected={selectedId === item.uniqueId} onSelect={onSelect} onRemove={onRemoveItem} />)}
-        {items.length === 0 && <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+        {items.length === 0 && <div className={`pointer-events-none absolute inset-0 flex justify-center p-6 ${scenePhoto && !expanded ? "items-start pt-20" : "items-center"}`}>
           <div className="max-w-sm rounded-3xl border border-white/70 bg-white/85 px-8 py-9 text-center shadow-2xl backdrop-blur-md" data-export-ignore="true">
             <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-stone-900 text-white"><MoveUpRight size={20} /></div>
             <p className="font-serif text-2xl text-stone-900">{t("Make it yours")}</p>

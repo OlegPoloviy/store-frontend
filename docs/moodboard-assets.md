@@ -1,11 +1,12 @@
 # Moodboard assets
 
-The room photos are resized to 1600 px wide from Unsplash and used under the
+The kitchen and living room photos are resized to 1600 px wide from Unsplash and used under the
 [Unsplash License](https://unsplash.com/license):
 
 - [Kitchen](https://unsplash.com/photos/an-empty-kitchen-with-white-cabinets-and-wood-floors-t0tpZNlkaOU) by Alex Tyson
-- [Bathroom](https://unsplash.com/photos/white-empty-bathroom-LGJ6MkX-la4) by Christa Grover
 - [Living room](https://unsplash.com/photos/an-empty-room-with-wooden-floors-and-large-windows-1YWEopougis) by Lisa Anna
+
+The bathroom is an AI-generated interior (1536 × 1024), created for this moodboard.
 
 The background removal model is [U²-Net-p](https://huggingface.co/skillsafe-ai/u2netp)
 by Xuebin Qin and collaborators, distributed under [Apache 2.0](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE).
