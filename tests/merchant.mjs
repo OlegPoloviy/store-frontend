@@ -86,3 +86,20 @@ test("inventory, handling time, identifiers and preorder dates", () => {
   assert.match(sold.xml, /<g:identifier_exists>no</);
   assert.doesNotMatch(sold.xml, /handling_time/);
 });
+
+test("legacy delivery notices use worldwide shipping in every feed", () => {
+  for (const [lang, description, expected] of [
+    ["en", "Delivery within Ukraine.", "Worldwide shipping."],
+    ["en", "Delivery throughout Ukraine.", "Worldwide shipping."],
+    ["en", "Handmade with delivery throughout Ukraine.", "Handmade with worldwide shipping."],
+    ["en", "Handmade in Ukraine, with nationwide delivery.", "Handmade in Ukraine, with worldwide delivery."],
+    ["de", "Lieferung in der gesamten Ukraine.", "Weltweiter Versand."],
+    ["fr", "Livraison dans toute l'Ukraine.", "Livraison dans le monde entier."],
+    ["it", "Consegna in tutta l'Ucraina.", "Spedizione in tutto il mondo."],
+    ["pl", "Dostawa na terenie całej Ukrainy.", "Dostawa na cały świat."],
+  ]) {
+    const item = { ...product, description };
+    const { xml } = feed([{ ...item, versions: { [lang]: item } }], lang);
+    assert.ok(xml.includes(expected), description);
+  }
+});

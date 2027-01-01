@@ -19,7 +19,14 @@ function plainText(node: DescriptionNode): string {
 
 // Imported descriptions may still contain the former domestic shipping notice.
 function storefrontText(text: string) {
-  return text.replace(/\bDelivery\s+within\s+Ukraine\b/gi, "Worldwide shipping");
+  return text
+    .replace(/\bDelivery\s+(?:within|throughout)\s+Ukraine\b/gi,
+      match => match.startsWith("D") ? "Worldwide shipping" : "worldwide shipping")
+    .replace(/\bnationwide delivery\b/g, "worldwide delivery")
+    .replace(/Lieferung in der gesamten Ukraine/g, "Weltweiter Versand")
+    .replace(/Livraison dans toute l['’]Ukraine/g, "Livraison dans le monde entier")
+    .replace(/Consegna in tutta l['’]Ucraina/g, "Spedizione in tutto il mondo")
+    .replace(/Dostawa na terenie całej Ukrainy/g, "Dostawa na cały świat");
 }
 
 export function productDescriptionText(description?: string | null): string {
