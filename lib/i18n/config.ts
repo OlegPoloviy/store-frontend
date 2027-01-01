@@ -8,7 +8,7 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 export function storefrontPath(path: string) {
-  return /^\/(?:$|(?:products|categories|about|cart|login|register|user)(?:\/|$))/.test(path);
+  return /^\/(?:$|(?:products|categories|about|contact|privacy|terms|returns|cart|login|register|user)(?:\/|$))/.test(path);
 }
 
 export function withoutLocale(path: string) {

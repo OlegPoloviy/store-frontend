@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const items = [...categories.data, ...products.data];
   const catalog = await translations(items, undefined, true);
   const groups = [
-    ...["/", "/about", "/products", "/categories"].map(staticPaths),
+    ...["/", "/about", "/contact", "/privacy", "/terms", "/returns", "/products", "/categories"].map(staticPaths),
     ...items.map(item => itemPaths(item, catalog)),
   ];
   return groups.flatMap(group => Object.values(group).map(path => ({ url: origin + path })));

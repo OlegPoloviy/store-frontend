@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/:locale(de|fr|pl|it)", destination: "/" },
         {
-          source: "/:locale(de|fr|pl|it)/:section(products|categories|about|cart|login|register|user)/:path*",
+          source: "/:locale(de|fr|pl|it)/:section(products|categories|about|contact|privacy|terms|returns|cart|login|register|user)/:path*",
           destination: "/:section/:path*",
         },
       ],
