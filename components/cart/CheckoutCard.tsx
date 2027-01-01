@@ -1,7 +1,8 @@
 "use client";
 import { useTranslation } from "react-i18next";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState, useMemo } from "react";
+import { defaultCountries } from "react-international-phone";
 import Link from "@/components/StoreLink";
 import { checkoutApi, CheckoutOrder, CheckoutQuote, PaymentInstruction, ShippingDetails } from "@/lib/api/checkout.api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,10 +18,12 @@ const initialDetails: ShippingDetails = {
   shippingCountry: "", shippingAddress: "", shippingCity: "", shippingRegion: "", shippingPostalCode: "",
 };
 
+const codes = new Set(defaultCountries.map(country => country[1].toUpperCase()));
+
 function countryCode(value: unknown): string {
   if (typeof value !== "string") return "";
   const country = value.trim();
-  if (/^[a-z]{2}$/i.test(country)) return country.toUpperCase();
+  if (codes.has(country.toUpperCase())) return country.toUpperCase();
   const names: Record<string, string> = {
     germany: "DE", deutschland: "DE", ukraine: "UA", україна: "UA",
     poland: "PL", польща: "PL", france: "FR", франція: "FR",
@@ -59,6 +62,13 @@ function submitHostedPayment(payment: PaymentInstruction) {
 export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subtotalMinor: number; itemCount: number; cartRevision: string }) {
   const { t, i18n } = useTranslation();
   const market = isLocale(i18n.language) ? i18n.language : "en";
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const countries = useMemo(() => {
+    const names = new Intl.DisplayNames(market, { type: "region" });
+    const collator = new Intl.Collator(market);
+    return Array.from(codes, code => ({ code, name: names.of(code) ?? code }))
+      .sort((a, b) => collator.compare(a.name, b.name));
+  }, [market]);
   const [details, setDetails] = useState<ShippingDetails>(initialDetails);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
@@ -107,17 +117,20 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
   }, []);
 
   useEffect(() => {
-    if (!itemCount || order || profileLoading || !/^[A-Z]{2}$/.test(details.shippingCountry)) {
+    if (!itemCount || order || profileLoading || !codes.has(details.shippingCountry)) {
       setQuote(null);
       return;
     }
     let active = true;
     setQuote(null);
     checkoutApi.quote(details.shippingCountry).then((result) => {
+      if (result.currency !== currencies[market] || result.totalMinor !== subtotalMinor + (result.shippingMinor ?? 0) || result.totalMinor % 100 !== 0) {
+        throw new Error("Inconsistent checkout total");
+      }
       if (active) { setQuote(result); setError(""); }
     }).catch(() => { if (active) { setQuote(null); setError("Could not calculate the order total. Please try again."); } });
     return () => { active = false; };
-  }, [details.shippingCountry, itemCount, cartRevision, order, profileLoading, market]);
+  }, [details.shippingCountry, itemCount, cartRevision, order, profileLoading, market, subtotalMinor]);
 
   useEffect(() => {
     if (!order?.orderId || order.status === "PAID" || order.status === "FAILED") return;
@@ -127,14 +140,33 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
     return () => window.clearInterval(timer);
   }, [order?.orderId, order?.status]);
 
+  function pay(current: CheckoutOrder) {
+    try {
+      const payment = current.payment;
+      if (!payment || !current.currency || payment.fields.currency !== current.currency ||
+          Math.round(Number(payment.fields.amount) * 100) !== current.totalMinor) {
+        throw new Error("Payment mismatch");
+      }
+      submitHostedPayment(payment);
+    } catch {
+      setError("Unable to process the order. Please try again.");
+    }
+  }
+
+  function updateField(key: keyof ShippingDetails, value: string) {
+    editedFields.current.add(key);
+    if (key === "shippingCountry") setQuote(null);
+    setDetails(previous => ({ ...previous, [key]: value }));
+  }
+
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!doorCheck || !quote?.paymentAvailable || profileLoading || fields.some(({ key }) => !details[key].trim()) || !/^[A-Z]{2}$/.test(details.shippingCountry)) return;
+    if (!legalAccepted || !doorCheck || !quote?.paymentAvailable || profileLoading || fields.some(({ key }) => !details[key].trim()) || !codes.has(details.shippingCountry)) return;
     setBusy(true); setError("");
     const key = window.sessionStorage.getItem(IDEMPOTENCY_KEY) ?? crypto.randomUUID();
     window.sessionStorage.setItem(IDEMPOTENCY_KEY, key);
     try {
-      const result = await checkoutApi.create(details, key);
+      const result = await checkoutApi.create({ ...details, legalAccepted }, key);
       window.sessionStorage.setItem(ORDER_KEY, result.orderId);
       if (result.payment?.provider === "mock") window.sessionStorage.setItem(MOCK_ORDER_KEY, result.orderId);
       window.sessionStorage.removeItem(IDEMPOTENCY_KEY);
@@ -172,7 +204,7 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
     { key: "customerFirstName", label: "First name" },
     { key: "customerLastName", label: "Last name" },
     { key: "customerPhone", label: "Phone", type: "tel" },
-    { key: "shippingCountry", label: "Country code (e.g. DE)" },
+    { key: "shippingCountry", label: "Country" },
     { key: "shippingAddress", label: "Street address" },
     { key: "shippingCity", label: "City" },
     { key: "shippingRegion", label: "Region" },
@@ -181,21 +213,21 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
   const missingFields = fields.filter(({ key }) => !details[key].trim());
   const visibleFields = editAllDetails ? fields : fields.filter(({ key }) => !details[key].trim() || editedFields.current.has(key));
 
-  return <Card className="h-fit rounded-[28px] border border-white/70 bg-white/85 shadow-lg xl:sticky xl:top-28">
+  return <Card className="h-fit rounded-[28px] border border-white/70 bg-white/85 shadow-lg">
     <CardHeader><CardTitle className="text-2xl">{t("Checkout")}</CardTitle></CardHeader>
     <CardContent className="space-y-5">
       {order ? <div className="space-y-4" aria-live="polite">
         <p>{t("Order")}{" "}<strong>{order.orderId}</strong></p>
         <p>{t("Total")} {amount(order.totalMinor, currency, market)}</p>
         <p>{t("Status:")}{" "}<strong>{t(order.status ?? "PENDING")}</strong></p>
-        {order.status === "PAID" ? <><p className="text-green-700">{t("Payment confirmed. Thank you for your order.")}</p><Button variant="outline" onClick={() => { window.sessionStorage.removeItem(ORDER_KEY); window.sessionStorage.removeItem(MOCK_ORDER_KEY); setOrder(null); }}>{t("Start a new order")}</Button></> : null}
+        {order.status === "PAID" ? <><p className="text-green-700">{t("Payment confirmed. Thank you for your order.")}</p><Button variant="outline" onClick={() => { window.sessionStorage.removeItem(ORDER_KEY); window.sessionStorage.removeItem(MOCK_ORDER_KEY); setLegalAccepted(false); setDoorCheck(false); setOrder(null); }}>{t("Start a new order")}</Button></> : null}
         {order.status === "FAILED" ? <><p className="text-red-700">{t("Payment failed.")}</p><Button onClick={retry} disabled={busy}>{t("Retry payment")}</Button></> : null}
         {order.status !== "PAID" && order.status !== "FAILED" && order.payment?.provider === "mock" ? <div className="flex flex-wrap gap-2">
           <Button onClick={() => mockPayment("approved")} disabled={busy}>{t("Approve mock payment")}</Button>
           <Button variant="outline" onClick={() => mockPayment("declined")} disabled={busy}>{t("Decline mock payment")}</Button>
         </div> : null}
         {order.status !== "PAID" && order.status !== "FAILED" && order.payment && order.payment.provider !== "mock" ?
-          <Button onClick={() => { try { submitHostedPayment(order.payment!); } catch { setError("Unable to process the order. Please try again."); } }}>{t("Go to secure payment")}</Button> : null}
+          <Button onClick={() => pay(order)}>{t("Go to secure payment")}</Button> : null}
         <p className="text-xs text-stone-500">{t("Payment status is confirmed by the server. This page refreshes it automatically.")}</p>
       </div> : itemCount === 0 ? <><p>{t("Your cart is empty.")}</p><Button asChild><Link href="/products">{t("Browse products")}</Link></Button></> :
       <form onSubmit={createOrder} className="space-y-4">
@@ -203,6 +235,7 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
           <div className="flex justify-between"><span>{t("Products")}</span><strong>{amount(productsMinor ?? subtotalMinor, currency, i18n.language)}</strong></div>
           <div className="flex justify-between"><span>{t("Shipping")}</span><strong>{amount(quote?.shippingMinor ?? 0, currency, i18n.language)}</strong></div>
           <div className="flex justify-between border-t border-stone-300 pt-2"><span>{t("Total")}</span><strong>{amount(quote?.totalMinor ?? subtotalMinor, currency, i18n.language)}</strong></div>
+          <p className="text-xs leading-5 text-stone-700">{t("International shipments use DDU/DAP. The buyer pays any import duties and taxes.")}</p>
         </div>
         <p className="text-xs text-stone-500">{t("Current prices and shipping are calculated by the server.")}</p>
         {profileLoading ? <p className="text-sm text-stone-500">{t("Loading saved details…")}</p> : <>
@@ -213,17 +246,35 @@ export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subto
             </div>
             <p className="mt-2 break-words">{[details.customerFirstName, details.customerLastName].filter(Boolean).join(" ") || t("Name needed")} · {details.customerEmail || t("Email needed")}</p>
             <p className="break-words">{details.customerPhone || t("Phone needed")}</p>
-            <p className="break-words">{[details.shippingAddress, details.shippingCity, details.shippingRegion, details.shippingPostalCode, details.shippingCountry].filter(Boolean).join(", ") || t("Address needed")}</p>
+            <p className="break-words">{[details.shippingAddress, details.shippingCity, details.shippingRegion, details.shippingPostalCode, countries.find(country => country.code === details.shippingCountry)?.name].filter(Boolean).join(", ") || t("Address needed")}</p>
           </div>
           {missingFields.length > 0 && !editAllDetails ? <p className="text-sm text-stone-600">{t("Please add the missing details below.")}</p> : null}
         </>}
         {!profileLoading && visibleFields.map(({ key, label, type }) => <label key={key} className="block text-sm text-stone-700">{t(label)}
-          <input className="mt-1 w-full rounded-lg border border-stone-300 bg-white p-2" required type={type ?? "text"} pattern={key === "shippingCountry" ? "[A-Za-z]{2}" : undefined} value={details[key]} maxLength={key === "shippingCountry" ? 2 : undefined}
-            onChange={(event) => { editedFields.current.add(key); setDetails((previous) => ({ ...previous, [key]: key === "shippingCountry" ? event.target.value.toUpperCase() : event.target.value })); }} />
+          {key === "shippingCountry" ? (
+            <select required autoComplete="shipping country" className="mt-1 w-full rounded-lg border border-stone-300 bg-white p-2"
+              value={details[key]} onChange={event => updateField(key, event.target.value)}>
+              <option value="">{t("Select a country")}</option>
+              {countries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          ) : (
+            <input className="mt-1 w-full rounded-lg border border-stone-300 bg-white p-2" required type={type ?? "text"}
+              value={details[key]} onChange={event => updateField(key, event.target.value)} />
+          )}
         </label>)}
         <label className="flex gap-2 text-sm"><input type="checkbox" checked={doorCheck} onChange={(event) => setDoorCheck(event.target.checked)} />{t("I checked that my furniture fits through my doors and passageways.")}</label>
         {quote && !quote.paymentAvailable && <p role="status">{t("Online payments are currently unavailable.")} <Link href="/contact" className="underline">{t("Contact Us")}</Link></p>}
-        <Button className="w-full" type="submit" disabled={!doorCheck || !quote?.paymentAvailable || busy || profileLoading || missingFields.length > 0 || !/^[A-Z]{2}$/.test(details.shippingCountry)}>{t("Create order")}</Button>
+        <div className="flex items-start gap-2 text-sm leading-5">
+          <input id="legal-consent" type="checkbox" required className="mt-1 shrink-0"
+            checked={legalAccepted} onChange={event => setLegalAccepted(event.target.checked)} />
+          <label htmlFor="legal-consent">
+            {t("I agree to the")}{" "}
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline">{t("Terms of Service")}</Link>
+            {" "}{t("and")}{" "}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">{t("Privacy Policy (agreement)", { defaultValue: "Privacy Policy" })}</Link>.
+          </label>
+        </div>
+        <Button className="w-full" type="submit" disabled={!legalAccepted || !doorCheck || !quote?.paymentAvailable || busy || profileLoading || missingFields.length > 0 || !codes.has(details.shippingCountry)}>{t("Create order")}</Button>
       </form>}
       {error ? <p role="alert" className="text-sm text-red-700">{t(error)}</p> : null}
     </CardContent>

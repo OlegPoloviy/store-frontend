@@ -798,5 +798,8 @@
   "User already registered": "Konto już istnieje.",
   "Invalid email!": "Nieprawidłowy adres e-mail.",
   "First name must be at least 2 characters": "Imię jest za krótkie.",
-  "Last name must be at least 2 characters": "Nazwisko jest za krótkie."
+  "Last name must be at least 2 characters": "Nazwisko jest za krótkie.",
+  "Select a country": "Wybierz kraj",
+  "International shipments use DDU/DAP. The buyer pays any import duties and taxes.": "Przesyłki międzynarodowe wysyłamy na warunkach DDU/DAP. Ewentualne cła i podatki importowe pokrywa kupujący.",
+  "Privacy Policy (agreement)": "Politykę prywatności"
 }

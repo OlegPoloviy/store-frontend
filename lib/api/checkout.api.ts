@@ -37,7 +37,7 @@ export interface CheckoutQuote {
 
 export const checkoutApi = {
   quote: async (country: string) => (await storeClient.get<CheckoutQuote>("/checkout/quote", { params: { country } })).data,
-  create: async (body: ShippingDetails, key: string) => (await storeClient.post<CheckoutOrder>("/checkout", body, { headers: { "Idempotency-Key": key } })).data,
+  create: async (body: ShippingDetails & { legalAccepted: boolean }, key: string) => (await storeClient.post<CheckoutOrder>("/checkout", body, { headers: { "Idempotency-Key": key } })).data,
   order: async (id: string) => (await storeClient.get<CheckoutOrder>(`/checkout/orders/${encodeURIComponent(id)}`)).data,
   retry: async (id: string) => (await storeClient.post<CheckoutOrder>(`/checkout/orders/${encodeURIComponent(id)}/retry`)).data,
   mockPayment: async (id: string, outcome: "approved" | "declined") => (await storeClient.post<CheckoutOrder>(`/checkout/orders/${encodeURIComponent(id)}/mock-payment`, { outcome })).data,

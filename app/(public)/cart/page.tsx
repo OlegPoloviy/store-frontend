@@ -12,6 +12,11 @@ import { Button } from "@/components/ui/button";
 import Link from "@/components/StoreLink";
 
 export default function CartPage() {
+  const { i18n } = useTranslation();
+  return <MarketCart key={i18n.language} />;
+}
+
+function MarketCart() {
   const { t } = useTranslation();
   const [cartItems, setCartItems] = useState<CartItemVM[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -143,7 +148,7 @@ export default function CartPage() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]">
-          <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5 xl:sticky xl:top-28 xl:self-start">
             <CartItemsList
               pendingItems={pendingQty}
               onRemove={handleDelete}

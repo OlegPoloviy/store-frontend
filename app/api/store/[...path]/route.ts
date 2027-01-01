@@ -53,11 +53,19 @@ async function handler(request: NextRequest, context: { params: Promise<{ path: 
   if (idempotencyKey && route === "checkout") headers.set("Idempotency-Key", idempotencyKey);
 
   try {
-    const body = request.method === "GET" ? undefined : await request.text();
+    let body = request.method === "GET" ? undefined : await request.text();
+    if (route === "checkout") {
+      const input = JSON.parse(body || "{}");
+      if (input?.legalAccepted !== true) {
+        return NextResponse.json({ message: "Legal consent required" }, { status: 400 });
+      }
+      delete input.legalAccepted;
+      body = JSON.stringify({ ...input, market });
+    }
     const upstream = await fetch(url, {
       method: request.method,
       headers,
-      body: route === "checkout" ? JSON.stringify({ ...JSON.parse(body || "{}"), market }) : body || undefined,
+      body: body || undefined,
       cache: "no-store",
     });
     const raw = await upstream.text();
