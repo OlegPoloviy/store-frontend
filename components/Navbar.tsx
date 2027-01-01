@@ -98,7 +98,7 @@ export function Navbar({ supportDrawerOpen = false }: NavbarProps) {
     };
   }, []);
 
-  const formattedCartTotal = `${cartTotal.toLocaleString(i18n.language)} ${cartCurrency}`;
+  const formattedCartTotal = `${cartTotal.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cartCurrency}`;
 
   return (
     <>

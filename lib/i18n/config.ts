@@ -12,12 +12,12 @@ export function storefrontPath(path: string) {
 }
 
 export function withoutLocale(path: string) {
-  return path.replace(/^\/(de|fr|pl|it)(?=\/|$)/, "") || "/";
+  return path.replace(/^\/(en|de|fr|pl|it)(?=\/|$)/, "") || "/";
 }
 
 export function localizePath(path: string, locale: string) {
   const [base] = path.split(/[?#]/);
-  if (!isLocale(locale) || locale === "en" || !storefrontPath(base)) return path;
+  if (!isLocale(locale) || !storefrontPath(base)) return path;
   return "/" + locale + (base === "/" ? path.slice(1) : path);
 }
 
@@ -37,5 +37,15 @@ export type CatalogSeo = {
 export function catalogPath(item: { id: string; seo?: CatalogSeo } & ({ title: string } | { name: string })) {
   const product = "title" in item;
   const label = item.seo?.slug || slug(product ? item.title : item.name);
-  return `/${product ? "products" : "categories"}/${item.id}${label ? "--" + label : ""}`;
+  return product ? "/products/" + label : "/categories/" + label;
+}
+
+export const currencies = { en: "USD", pl: "PLN", it: "EUR", de: "EUR", fr: "EUR" } as const;
+export type Currency = typeof currencies[Locale];
+
+export function marketPrice<T extends { price: string; currency: string; marketPrices?: Record<Currency, string> }>(item: T, locale: Locale) {
+  const currency = currencies[locale];
+  const price = item.marketPrices?.[currency] ?? (item.currency === currency ? item.price : undefined);
+  if (!price || !/^\d+(?:\.\d{1,2})?$/.test(price)) throw new Error("Market price missing");
+  return { ...item, price, currency };
 }

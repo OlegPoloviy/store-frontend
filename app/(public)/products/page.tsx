@@ -25,7 +25,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     console.error("Error fetching products:", error);
   }
   const catalog = await translations(withCategories(products), locale);
-  products = products.map(item => catalog.product(item, locale));
+  products = catalog.products(products, locale);
   if (query) {
     const index = products.map(product => ({ product, fields: productFields(product) }));
     products = searchProducts(index, query).map(match => match.product);

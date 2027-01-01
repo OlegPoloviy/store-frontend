@@ -7,6 +7,7 @@ const afterModule = "data:text/javascript,export const callbacks = []; export co
 const timerModule = "data:text/javascript,export const setTimeout = async ms => {globalThis.advanceCatalogClock(ms)}";
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "./config" && context.parentURL?.endsWith("/i18n/catalog.ts")) return next("./config.ts", context);
     if (context.parentURL?.endsWith("/i18n/worker.ts")) {
       if (specifier === "next/server") return { url: afterModule, shortCircuit: true };
       if (specifier === "node:timers/promises") return { url: timerModule, shortCircuit: true };

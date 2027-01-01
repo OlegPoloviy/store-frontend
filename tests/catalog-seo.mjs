@@ -31,11 +31,10 @@ async function get(path) {
 const sitemap = await get("/sitemap.xml");
 const urls = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]));
 assert.ok((await get("/robots.txt")).includes(origin + "/sitemap.xml"));
-const pages = ["/", "/products", "/categories", "/about"];
+const pages = ["/en", "/en/products", "/en/categories", "/en/about", "/en/shipping-payment"];
 for (const section of ["products", "categories"]) {
-  const entry = [...urls].find(url => url.startsWith(origin + "/" + section + "/") &&
-    languages.slice(1).every(lang => [...urls].some(other =>
-      other.startsWith(origin + "/" + lang + new URL(url).pathname.split("--")[0] + "--"))));
+  const entry = [...urls].find(url => url.startsWith(origin + "/en/" + section + "/"));
+  assert.ok(!entry?.includes("--"));
   assert.ok(entry, "Need a translated entry for " + section);
   pages.push(new URL(entry).pathname);
 }

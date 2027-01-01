@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 function formatPrice(amount: number | null, currency: string | null, locale: string) {
   if (amount == null) return "";
   const cur = currency ?? "";
-  return cur ? `${amount.toLocaleString(locale)} ${cur}` : amount.toLocaleString(locale);
+  return cur ? `${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}` : amount.toLocaleString(locale);
 }
 
 export function CartItemsList({

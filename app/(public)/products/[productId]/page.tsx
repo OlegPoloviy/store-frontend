@@ -40,14 +40,8 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
   const categoryHref = category ? catalogPath(product.category) : "/products";
   const price = new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: product.currency,
+    currency: product.currency, currencyDisplay: "code",
   }).format(Number(product.price));
-  const convertedPrices = product.currency === "UAH" &&
-    Number(product.convertedPrices?.baseAmount) === Number(product.price)
-    ? product.convertedPrices?.prices
-    : null;
-  const displayPrice = (currency: "USD" | "EUR", amount: string) =>
-    new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(amount));
   const madeToOrder = product.isMadeToOrder && product.availability !== "OUT_OF_STOCK";
   const dispatch = madeToOrder ? product.estimatedDispatch : null;
   const dispatchDate = dispatch
@@ -162,14 +156,6 @@ export default async function ProductPage({ params }: { params: Promise<{ produc
             <div className="mt-6 space-y-4 border-t border-border pt-5">
               <div>
                 <p className="text-3xl font-semibold tracking-tight">{price}</p>
-                {convertedPrices && (
-                  <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground tabular-nums">
-                    <span>{t("Approximate prices")}</span>
-                    <span>{displayPrice("USD", convertedPrices.USD.amount)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{displayPrice("EUR", convertedPrices.EUR.amount)}</span>
-                  </p>
-                )}
               </div>
               <p className="text-sm font-medium">
                 {availability}

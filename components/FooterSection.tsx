@@ -21,7 +21,7 @@ export async function FooterSection() {
         ["/privacy", t("Privacy Policy")],
         ["/terms", t("Terms of Service")],
         ["/returns", t("Return & Refund Policy")],
-        ["/shipping-payment", "Shipping & Payment"],
+        ["/shipping-payment", t("Shipping & Payment")],
       ],
     },
   ];

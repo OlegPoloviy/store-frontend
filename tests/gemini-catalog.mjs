@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "./config" && context.parentURL?.endsWith("/i18n/catalog.ts")) return next("./config.ts", context);
     if (specifier === "server-only") return { url: "data:text/javascript,export{}", shortCircuit: true };
     return next(specifier, context);
   },
@@ -48,8 +49,8 @@ test("Gemini translation and SEO pipeline", async t => {
   assert.equal(product.seo.metaTitle, answer.metaTitle);
   assert.equal(product.seo.metaDescription, answer.metaDescription);
   assert.equal(product.seo.h1, answer.h1);
-  assert.equal(catalogPath(product), "/products/p1--stuhl-eiche");
-  assert.equal(catalogPath(db.translated(item, "en")), "/products/p1--oak-chair");
+  assert.equal(catalogPath(product), "/products/stuhl-eiche");
+  assert.equal(catalogPath(db.translated(item, "en")), "/products/oak-chair");
   assert.equal(db.translated({ ...item, title: "Changed" }, "de"), undefined);
   for (const bad of [
     { slug: "../bad" }, { h1: "" }, { metaDescription: "a".repeat(161) },

@@ -2,7 +2,6 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { cartApi } from "@/lib/api/cart.api";
-import axios from "axios";
 import { toast } from "sonner";
 import { CartItemsList } from "@/components/cart/ProductsCard";
 import { CheckoutCard } from "@/components/cart/CheckoutCard";
@@ -34,7 +33,7 @@ export default function CartPage() {
         setGeneralPrice(cart.generalPrice);
       } catch (error) {
         console.error("Error fetching cart:", error);
-        toast.error(axios.isAxiosError(error) ? error.response?.data?.message ??t("Error fetching cart") : "Error fetching cart");
+        toast.error(t("Error fetching cart"));
         if (isMounted) setCartItems([]);
       } finally {
         if (isMounted) setIsLoading(false);
@@ -45,7 +44,7 @@ export default function CartPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [t]);
 
   const handleDelete = async (id: string) => {
     try {
@@ -165,7 +164,7 @@ export default function CartPage() {
             </div>
           </div>
 
-          <CheckoutCard itemCount={cartItems.length} cartRevision={cartItems.map((item) => `${item.id}:${item.quantity}`).join(",")} />
+          <CheckoutCard subtotalMinor={Math.round(total * 100)} itemCount={cartItems.length} cartRevision={cartItems.map((item) => `${item.id}:${item.quantity}`).join(",")} />
         </div>
       </div>
     </div>

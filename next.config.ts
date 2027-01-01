@@ -11,16 +11,17 @@ const nextConfig: NextConfig = {
 
     return {
       beforeFiles: [
-        { source: "/:locale(de|fr|pl|it)", destination: "/" },
+        { source: "/sitemap-:lang(en|de|fr|it|pl).xml", destination: "/sitemaps/:lang.xml" },
+        { source: "/:locale(en|de|fr|pl|it)", destination: "/" },
         {
-          source: "/:locale(de|fr|pl|it)/:section(products|categories|about|contact|privacy|terms|returns|shipping-payment|cart|login|register|user)/:path*",
+          source: "/:locale(en|de|fr|pl|it)/:section(products|categories|about|contact|privacy|terms|returns|shipping-payment|cart|login|register|user)/:path*",
           destination: "/:section/:path*",
         },
       ],
       afterFiles: [
         {
           source: "/feeds/google-shopping.xml",
-          destination: `${apiUrl}/feeds/google-shopping.xml`,
+          destination: "/feeds/google-shopping-en.xml",
         },
         {
           source: "/api/backend/:path*",

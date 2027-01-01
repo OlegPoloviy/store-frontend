@@ -22,7 +22,7 @@ export function ProductCard({
   product,
   showFavorite = true,
 }: ProductCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isFavorite, setIsFavorite] = useState(product.isFavorite || false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -138,7 +138,7 @@ export function ProductCard({
               <span className="mb-1 text-[10px] font-medium uppercase tracking-[0.24em] text-stone-400">{t("Price")}</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-semibold tracking-tight text-stone-950">
-                  {product.price}
+                  {Number(product.price).toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-sm font-medium text-stone-500">
                   {product.currency}

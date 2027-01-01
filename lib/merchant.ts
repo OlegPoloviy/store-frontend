@@ -1,5 +1,5 @@
 import type { Product } from "@/types/product.type";
-import { catalogPath, localizePath, type Locale } from "./i18n/config";
+import { catalogPath, localizePath, marketPrice, type Locale } from "./i18n/config";
 import type { translations } from "./i18n/catalog";
 import { productDescriptionText } from "./util/productDescription";
 
@@ -43,8 +43,7 @@ function images(product: Product) {
 }
 
 export function merchantOffer(product: Product) {
-  // The production checkout only accepts UAH. Converted prices are estimates.
-  if (product.isPublished !== true || product.currency !== "UAH" ||
+  if (product.isPublished !== true || !["USD", "PLN", "EUR"].includes(product.currency) ||
       !/^\d+(?:\.\d{1,2})?$/.test(product.price) || !(Number(product.price) > 0) ||
       Math.round(Number(product.price) * 100) > 2147483647) return;
   const status = product.availability ?? "IN_STOCK";
@@ -106,7 +105,7 @@ export function merchantFeed(products: Product[], catalog: Awaited<ReturnType<ty
     const product = catalog.translated(source, locale);
     if (!product) continue;
     const category = source.category && catalog.translated(source.category, locale);
-    const item = itemXml(product, locale, origin, category?.name);
+    const item = itemXml(marketPrice(product, locale), locale, origin, category?.name);
     if (item) items.set(product.id, item);
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

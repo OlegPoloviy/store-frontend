@@ -777,5 +777,12 @@
   "Choose width × depth × height in cm. Existing measurements are protected. This does not edit titles or descriptions.": "Wybierz szerokość × głębokość × wysokość w cm. Wybór nie zmienia zapisanych wymiarów, tytułów ani opisów.",
   "Skip measurements": "Pomiń wymiary",
   "Choose a size or skip measurements for each selected conflict.": "Wybierz lub pomiń wymiary dla każdego zaznaczonego konfliktu.",
-  "Conflicting dimensions. Select a size or skip measurements.": "Sprzeczne wymiary. Wybierz lub pomiń wymiary."
+  "Conflicting dimensions. Select a size or skip measurements.": "Sprzeczne wymiary. Wybierz lub pomiń wymiary.",
+  "Shipping & Payment": "Dostawa i płatność",
+  "Online payments are currently unavailable.": "Płatności online są obecnie niedostępne.",
+  "Could not calculate the order total. Please try again.": "Nie udało się obliczyć kwoty zamówienia. Spróbuj ponownie.",
+  "Unable to process the order. Please try again.": "Nie udało się przetworzyć zamówienia. Spróbuj ponownie.",
+  "PENDING": "Oczekuje",
+  "PAID": "Opłacone",
+  "FAILED": "Niepowodzenie"
 }

@@ -9,7 +9,7 @@ import { Product } from "@/types/product.type";
 import { Category } from "@/types/category.type";
 
 export function generateMetadata() {
-  return staticSeo("/", "Karpat Master", "Furniture and washbasins from the Carpathians.");
+  return staticSeo("/", "Furniture and washbasins from the Carpathians.", "Furniture and washbasins from the Carpathians.");
 }
 
 export default async function HomePage() {
@@ -29,9 +29,9 @@ export default async function HomePage() {
 
   const { locale } = await getServerTranslation();
   const catalog = await translations([...categories, ...withCategories([...products, ...latestProducts])], locale);
-  categories = categories.map(item => catalog.translated(item, locale) ?? item);
-  products = products.map(item => catalog.product(item, locale));
-  latestProducts = latestProducts.map(item => catalog.product(item, locale));
+  categories = categories.flatMap(item => catalog.translated(item, locale) ?? []);
+  products = catalog.products(products, locale);
+  latestProducts = catalog.products(latestProducts, locale);
 
   return (
     <>

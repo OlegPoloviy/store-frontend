@@ -56,7 +56,7 @@ function ReadOnlyField({
   const { t } = useTranslation();
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium text-stone-500">{label}</Label>
+      <Label className="text-sm font-medium text-stone-500">{t(label)}</Label>
       <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-stone-900 shadow-sm">
         <span className="flex h-5 w-5 shrink-0 items-center justify-center text-stone-400">
           {icon}

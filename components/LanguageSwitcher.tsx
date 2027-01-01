@@ -5,7 +5,7 @@ import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { isLocale, localizePath, withoutLocale, storefrontPath, localeCookie, type Locale } from "@/lib/i18n/config";
+import { currencies, isLocale, localizePath, withoutLocale, storefrontPath, localeCookie, type Locale } from "@/lib/i18n/config";
 
 const languages: { locale: Locale; name: string; code: string }[] = [
   { locale: "en", name: "English", code: "EN" },
@@ -105,7 +105,7 @@ export function LanguageSwitcher({
         )}
       >
         <Globe2 size={17} strokeWidth={1.7} className="shrink-0 text-stone-500 group-hover:text-stone-700" aria-hidden="true" />
-        <span className="text-[13px] font-medium tracking-tight">{currentLanguage.name}</span>
+        <span className="text-[13px] font-medium tracking-tight">{currentLanguage.name} · {currencies[locale]}</span>
         <ChevronDown
           size={14}
           strokeWidth={1.8}
@@ -144,7 +144,7 @@ export function LanguageSwitcher({
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-[#ede7de] text-[10px] font-semibold tracking-wider text-stone-600">
                 {language.code}
               </span>
-              <span className="flex-1 font-medium">{language.name}</span>
+              <span className="flex-1 font-medium">{language.name} · {currencies[language.locale]}</span>
               {language.locale === locale && <Check size={15} className="text-emerald-700" aria-hidden="true" />}
             </button>
           ))}

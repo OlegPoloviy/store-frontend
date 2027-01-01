@@ -2,11 +2,11 @@
 import { useTranslation } from "react-i18next";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import axios from "axios";
 import Link from "@/components/StoreLink";
 import { checkoutApi, CheckoutOrder, CheckoutQuote, PaymentInstruction, ShippingDetails } from "@/lib/api/checkout.api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { currencies, isLocale } from "@/lib/i18n/config";
 import { getCurrentUser } from "@/lib/auth";
 
 const ORDER_KEY = "checkout_order_id";
@@ -34,12 +34,7 @@ function profileValue(value: unknown): string {
 }
 
 function amount(minor: number | undefined, currency: string, locale: string) {
-  return typeof minor === "number" ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100) : "—";
-}
-
-function errorMessage(error: unknown) {
-  if (axios.isAxiosError(error)) return error.response?.data?.message ?? error.message;
-  return error instanceof Error ? error.message : "Request failed";
+  return typeof minor === "number" ? new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code" }).format(minor / 100) : "—";
 }
 
 function submitHostedPayment(payment: PaymentInstruction) {
@@ -61,8 +56,9 @@ function submitHostedPayment(payment: PaymentInstruction) {
   form.submit();
 }
 
-export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; cartRevision: string }) {
+export function CheckoutCard({ itemCount, cartRevision, subtotalMinor }: { subtotalMinor: number; itemCount: number; cartRevision: string }) {
   const { t, i18n } = useTranslation();
+  const market = isLocale(i18n.language) ? i18n.language : "en";
   const [details, setDetails] = useState<ShippingDetails>(initialDetails);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
@@ -116,11 +112,12 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
       return;
     }
     let active = true;
+    setQuote(null);
     checkoutApi.quote(details.shippingCountry).then((result) => {
       if (active) { setQuote(result); setError(""); }
-    }).catch((cause) => { if (active) { setQuote(null); setError(errorMessage(cause)); } });
+    }).catch(() => { if (active) { setQuote(null); setError("Could not calculate the order total. Please try again."); } });
     return () => { active = false; };
-  }, [details.shippingCountry, itemCount, cartRevision, order, profileLoading]);
+  }, [details.shippingCountry, itemCount, cartRevision, order, profileLoading, market]);
 
   useEffect(() => {
     if (!order?.orderId || order.status === "PAID" || order.status === "FAILED") return;
@@ -132,7 +129,7 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
 
   async function createOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!doorCheck || !quote || profileLoading || fields.some(({ key }) => !details[key].trim()) || !/^[A-Z]{2}$/.test(details.shippingCountry)) return;
+    if (!doorCheck || !quote?.paymentAvailable || profileLoading || fields.some(({ key }) => !details[key].trim()) || !/^[A-Z]{2}$/.test(details.shippingCountry)) return;
     setBusy(true); setError("");
     const key = window.sessionStorage.getItem(IDEMPOTENCY_KEY) ?? crypto.randomUUID();
     window.sessionStorage.setItem(IDEMPOTENCY_KEY, key);
@@ -142,7 +139,7 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
       if (result.payment?.provider === "mock") window.sessionStorage.setItem(MOCK_ORDER_KEY, result.orderId);
       window.sessionStorage.removeItem(IDEMPOTENCY_KEY);
       setOrder(result);
-    } catch (cause) { setError(errorMessage(cause)); }
+    } catch { setError("Unable to process the order. Please try again."); }
     finally { setBusy(false); }
   }
 
@@ -153,7 +150,7 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
       await checkoutApi.mockPayment(order.orderId, outcome);
       const result = await checkoutApi.order(order.orderId);
       setOrder((previous) => ({ ...previous, ...result, payment: result.payment ?? previous?.payment }));
-    } catch (cause) { setError(errorMessage(cause)); }
+    } catch { setError("Unable to process the order. Please try again."); }
     finally { setBusy(false); }
   }
 
@@ -164,11 +161,11 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
       const attempt = await checkoutApi.retry(order.orderId);
       setOrder({ ...order, ...attempt, orderId: order.orderId, status: "PENDING", payment: attempt.payment ?? order.payment });
     }
-    catch (cause) { setError(errorMessage(cause)); }
+    catch { setError("Unable to process the order. Please try again."); }
     finally { setBusy(false); }
   }
 
-  const currency = order?.currency ?? quote?.currency ?? "UAH";
+  const currency = order?.currency ?? currencies[market];
   const productsMinor = quote?.itemsTotalMinor ?? (typeof quote?.totalMinor === "number" && typeof quote?.shippingMinor === "number" ? quote.totalMinor - quote.shippingMinor : undefined);
   const fields: { key: keyof ShippingDetails; label: string; type?: string }[] = [
     { key: "customerEmail", label: "Email", type: "email" },
@@ -189,7 +186,8 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
     <CardContent className="space-y-5">
       {order ? <div className="space-y-4" aria-live="polite">
         <p>{t("Order")}{" "}<strong>{order.orderId}</strong></p>
-        <p>{t("Status:")}{" "}<strong>{order.status ?? "PENDING"}</strong></p>
+        <p>{t("Total")} {amount(order.totalMinor, currency, market)}</p>
+        <p>{t("Status:")}{" "}<strong>{t(order.status ?? "PENDING")}</strong></p>
         {order.status === "PAID" ? <><p className="text-green-700">{t("Payment confirmed. Thank you for your order.")}</p><Button variant="outline" onClick={() => { window.sessionStorage.removeItem(ORDER_KEY); window.sessionStorage.removeItem(MOCK_ORDER_KEY); setOrder(null); }}>{t("Start a new order")}</Button></> : null}
         {order.status === "FAILED" ? <><p className="text-red-700">{t("Payment failed.")}</p><Button onClick={retry} disabled={busy}>{t("Retry payment")}</Button></> : null}
         {order.status !== "PAID" && order.status !== "FAILED" && order.payment?.provider === "mock" ? <div className="flex flex-wrap gap-2">
@@ -197,14 +195,14 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
           <Button variant="outline" onClick={() => mockPayment("declined")} disabled={busy}>{t("Decline mock payment")}</Button>
         </div> : null}
         {order.status !== "PAID" && order.status !== "FAILED" && order.payment && order.payment.provider !== "mock" ?
-          <Button onClick={() => { try { submitHostedPayment(order.payment!); } catch (cause) { setError(errorMessage(cause)); } }}>{t("Go to secure payment")}</Button> : null}
+          <Button onClick={() => { try { submitHostedPayment(order.payment!); } catch { setError("Unable to process the order. Please try again."); } }}>{t("Go to secure payment")}</Button> : null}
         <p className="text-xs text-stone-500">{t("Payment status is confirmed by the server. This page refreshes it automatically.")}</p>
       </div> : itemCount === 0 ? <><p>{t("Your cart is empty.")}</p><Button asChild><Link href="/products">{t("Browse products")}</Link></Button></> :
       <form onSubmit={createOrder} className="space-y-4">
         <div className="space-y-2 rounded-2xl bg-stone-100 p-4 text-sm">
-          <div className="flex justify-between"><span>{t("Products")}</span><strong>{amount(productsMinor, currency, i18n.language)}</strong></div>
-          <div className="flex justify-between"><span>{t("Shipping")}</span><strong>{amount(quote?.shippingMinor, currency, i18n.language)}</strong></div>
-          <div className="flex justify-between border-t border-stone-300 pt-2"><span>{t("Total")}</span><strong>{amount(quote?.totalMinor, currency, i18n.language)}</strong></div>
+          <div className="flex justify-between"><span>{t("Products")}</span><strong>{amount(productsMinor ?? subtotalMinor, currency, i18n.language)}</strong></div>
+          <div className="flex justify-between"><span>{t("Shipping")}</span><strong>{amount(quote?.shippingMinor ?? 0, currency, i18n.language)}</strong></div>
+          <div className="flex justify-between border-t border-stone-300 pt-2"><span>{t("Total")}</span><strong>{amount(quote?.totalMinor ?? subtotalMinor, currency, i18n.language)}</strong></div>
         </div>
         <p className="text-xs text-stone-500">{t("Current prices and shipping are calculated by the server.")}</p>
         {profileLoading ? <p className="text-sm text-stone-500">{t("Loading saved details…")}</p> : <>
@@ -224,9 +222,10 @@ export function CheckoutCard({ itemCount, cartRevision }: { itemCount: number; c
             onChange={(event) => { editedFields.current.add(key); setDetails((previous) => ({ ...previous, [key]: key === "shippingCountry" ? event.target.value.toUpperCase() : event.target.value })); }} />
         </label>)}
         <label className="flex gap-2 text-sm"><input type="checkbox" checked={doorCheck} onChange={(event) => setDoorCheck(event.target.checked)} />{t("I checked that my furniture fits through my doors and passageways.")}</label>
-        <Button className="w-full" type="submit" disabled={!doorCheck || !quote || busy || profileLoading || missingFields.length > 0 || !/^[A-Z]{2}$/.test(details.shippingCountry)}>{t("Create order")}</Button>
+        {quote && !quote.paymentAvailable && <p role="status">{t("Online payments are currently unavailable.")} <Link href="/contact" className="underline">{t("Contact Us")}</Link></p>}
+        <Button className="w-full" type="submit" disabled={!doorCheck || !quote?.paymentAvailable || busy || profileLoading || missingFields.length > 0 || !/^[A-Z]{2}$/.test(details.shippingCountry)}>{t("Create order")}</Button>
       </form>}
-      {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-red-700">{t(error)}</p> : null}
     </CardContent>
   </Card>;
 }

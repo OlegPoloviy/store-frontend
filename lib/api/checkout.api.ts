@@ -28,6 +28,7 @@ export interface CheckoutOrder {
 }
 
 export interface CheckoutQuote {
+  paymentAvailable: boolean;
   currency?: string;
   itemsTotalMinor?: number;
   shippingMinor?: number;

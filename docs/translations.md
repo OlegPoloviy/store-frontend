@@ -1,6 +1,6 @@
 # Storefront languages and search indexing
 
-English uses the original root. German, French, Polish and Italian use `/de`, `/fr`, `/pl` and `/it`. The URL determines the language even if a visitor has another language saved in a cookie. The admin interface still uses the cookie. Language-only hreflang codes target speakers across countries. English is also the x-default.
+English uses `/en`. Unprefixed storefront URLs permanently redirect to English for all visitors. German, French, Polish and Italian use `/de`, `/fr`, `/pl` and `/it`. The URL determines the language even if a visitor has another language saved in a cookie. The admin interface still uses the cookie. Language-only hreflang codes target speakers across countries. English is also the x-default.
 
 ## Deploy once
 
@@ -25,7 +25,7 @@ The job runs in Next.js after the admin response. The server must stay online. E
 
 Gemini returns translated fields, H1, meta title, meta description and slug for each target language. The server validates their structure, length limits, markup and numeric values before writing the existing JSONB column. Existing translations without SEO remain visible until the next run, which replaces them with Gemini versions. English continues to use the source catalog. Review technical claims and language quality after generation.
 
-The server constructs canonical, hreflang, Open Graph and sitemap URLs from the saved slug and locale. A stable ID keeps entries with equal names distinct. Previous product IDs, old slugs and legacy category names that still exist redirect to the canonical URL. Missing or stale translations display English catalog text with `noindex` on detail pages and stay out of the localized sitemap and hreflang sets. Storefront reads never call Gemini.
+The server constructs canonical, hreflang, Open Graph and sitemap URLs from the saved slug and locale. A stable ID keeps entries with equal names distinct. Legacy UUID links (including UUID plus slug) and existing category names redirect to localized slug-only URLs. Keep each market’s slugs unique. Missing or stale translations stay out of localized listings, detail pages, feeds, sitemaps and hreflang sets until refreshed. Existing cart lines retain their SKU and market price. Storefront reads never call Gemini.
 
 ## Development
 

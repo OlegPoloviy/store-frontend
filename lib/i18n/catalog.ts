@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/product.type";
 import type { Category } from "@/types/category.type";
-import type { CatalogSeo, Locale } from "./config";
+import { marketPrice, type CatalogSeo, type Locale } from "./config";
 
 export type Item = Product | Category | Product["category"];
 type Fields = Record<string, string | string[]>;
@@ -113,16 +113,25 @@ export async function translations(items: Item[], locale?: Locale, strict = fals
   }
 
   function product(item: Product, lang: Locale) {
-    const category = item.category;
-    const localized = translated(item, lang) ?? item;
+    const category = item.category && translated(item.category, lang);
+    // A saved cart can outlive a translation. Keep the SKU and price without
+    // switching the shopper to English or dropping the line from their order.
+    const localized = translated(item, lang) ?? {
+      ...item, title: item.sku || item.brand || "Karpat Master", description: "",
+      color: null, material: null, primaryMaterial: null, secondaryMaterials: [],
+    };
     return {
-      ...localized,
+      ...marketPrice(localized, lang),
       // Omit the offensive placeholder from imported designer credits.
       designer: localized.designer?.trim().toLowerCase() === "nigga" ? null : localized.designer,
-      category: category && (translated(category, lang) ?? category),
+      category: category ?? { ...item.category, name: "" },
     };
   }
-  return { translated, product };
+  function products(items: Product[], lang: Locale) {
+    return items.filter(item => translated(item, lang)).map(item => product(item, lang));
+  }
+
+  return { translated, product, products };
 }
 
 export function withCategories(products: Product[]) {

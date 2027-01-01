@@ -13,11 +13,11 @@ import { CreateCollectionDialog } from "@/components/CreateCollectionDialog";
 import { toast } from "sonner";
 import { savedCardCopy } from "./localize";
 
-async function localizeCards(items: Product[], language: string) {
-  if (!items.length || language === "en") return items;
+async function localizeCards(items: Product[]) {
+  if (!items.length) return items;
   const copy = await savedCardCopy(items.map(item => item.id));
   const byId = new Map(copy.map(item => [item.id, item]));
-  return items.map(item => ({ ...item, ...byId.get(item.id) }));
+  return items.filter(item => byId.has(item.id)).map(item => ({ ...item, ...byId.get(item.id) }));
 }
 
 export default function FavoritesPage() {
@@ -58,7 +58,7 @@ export default function FavoritesPage() {
         const items = selectedCollectionId === null
           ? await productsApi.getAllFavorites()
           : await collectionApi.getItemsByCollection(selectedCollectionId);
-        const cards = await localizeCards(items, language);
+        const cards = await localizeCards(items);
         if (active) setProducts(cards);
       } catch (error) {
         if (!active) return;

@@ -40,6 +40,7 @@ export interface Product {
   description: string;
   price: string;
   currency: string;
+  marketPrices?: Record<import("@/lib/i18n/config").Currency, string>;
   convertedPrices?: {
     source: "NBU";
     date: string;

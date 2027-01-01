@@ -19,7 +19,7 @@ export default async function ProductsByCategoryPage({ params }: Props) {
   const titleCategoryName = category.name.split("/").at(-1)?.trim();
   const items = await productsApiServer.getByCategory(name);
   const catalog = await translations(withCategories(items), locale);
-  const products = items.map(item => catalog.product(item, locale));
+  const products = catalog.products(items, locale);
 
   return (
     <div className="min-h-screen bg-[#d9d6d1] px-4 py-32 sm:px-6 lg:px-8">

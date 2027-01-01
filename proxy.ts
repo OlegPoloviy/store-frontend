@@ -8,8 +8,14 @@ export async function proxy(req: NextRequest) {
   const prefix = url.pathname.split("/")[1];
   const localized = path !== url.pathname;
   if (localized && !storefrontPath(path)) return new NextResponse(null, { status: 404 });
+  if (!localized && storefrontPath(path) && ["GET", "HEAD"].includes(req.method)) {
+    const canonical = url.clone();
+    canonical.pathname = "/en" + (path === "/" ? "" : path);
+    return NextResponse.redirect(canonical, 308);
+  }
   const headers = new Headers(req.headers);
   headers.delete("x-store-locale");
+  headers.set("x-store-path", path);
   if (storefrontPath(path)) {
     headers.set("x-store-locale", localized && isLocale(prefix) ? prefix : "en");
   }
@@ -42,7 +48,7 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/", "/(de|fr|pl|it)/:path*", "/products/:path*", "/categories/:path*",
+    "/", "/(en|de|fr|pl|it)/:path*", "/products/:path*", "/categories/:path*",
     "/about", "/contact", "/privacy", "/terms", "/returns", "/shipping-payment",
     "/cart", "/login", "/register", "/user/:path*",
     "/admin/:path*",

@@ -24,7 +24,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ feed: stri
     return new Response(xml, { headers: {
       "Content-Type": "application/xml; charset=utf-8",
       "Content-Language": locale,
-      "Cache-Control": "public, max-age=0, s-maxage=900",
+      "Cache-Control": "no-store",
       "X-Product-Count": String(count),
     } });
   } catch (error) {

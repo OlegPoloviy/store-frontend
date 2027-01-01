@@ -1,9 +1,12 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import axios from "axios";
+import type { Product } from "@/types/product.type";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
-import axios from "axios";
+
 import { productsApiServer } from "@/lib/api/productApi.server";
 import { httpClientServer } from "@/lib/api/httpClient.server";
 import type { Category } from "@/types/category.type";
@@ -57,17 +60,31 @@ function canonicalize(segment: string, item: Item, locale: Locale) {
   if (path.split("/").at(-1) !== segment) permanentRedirect(localizePath(path, locale));
 }
 
+// Cache only public paths and IDs. Prices, stock and favorites are read per request.
+async function publicProductPaths() {
+  const { data } = await axios.get<Product[]>("/products", { baseURL: httpClientServer.defaults.baseURL });
+  const catalog = await translations(data, undefined, true);
+  return data.map(item => ({ id: item.id, paths: itemPaths(item, catalog) }));
+}
+
+const pathIndex = unstable_cache(publicProductPaths, ["store-product-paths"], { revalidate: 120 });
+
 export const productPage = cache(async (segment: string) => {
-  const id = segment.split("--")[0];
-  if (!/^[\w-]+$/.test(id)) notFound();
   const { locale } = await getServerTranslation();
+  const path = localizePath("/products/" + segment, locale);
+  const legacy = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:--|$)/i.exec(segment);
+  const lookup = (entries: Awaited<ReturnType<typeof publicProductPaths>>) =>
+    entries.find(entry => entry.paths[locale] === path)?.id;
+  const id = legacy?.[1] ?? lookup(await pathIndex()) ?? lookup(await publicProductPaths());
+  if (!id) notFound();
   const item = await productsApiServer.getById(id).catch(error => {
     if (axios.isAxiosError(error) && error.response?.status === 404) notFound();
     throw error;
   });
-  const catalog = await translations(withCategories([item]));
+  const catalog = await translations(withCategories([item]), undefined, true);
+  if (!catalog.translated(item, locale)) notFound();
   const product = catalog.product(item, locale);
-  if (catalog.translated(item, locale)) canonicalize(segment, product, locale);
+  canonicalize(segment, product, locale);
   return { product, paths: itemPaths(item, catalog) };
 });
 
@@ -81,12 +98,14 @@ export const categoryPage = cache(async (segment: string) => {
   } catch {
     // A literal percent sign is valid in a category name.
   }
+  const catalog = await translations(data, undefined, true);
   const item = data.find(category => category.id === segment.split("--")[0])
     ?? data.find(category => category.name === segment)
-    ?? data.find(category => category.name === legacyName);
+    ?? data.find(category => category.name === legacyName)
+    ?? data.find(category => catalogPath(catalog.translated(category, locale) ?? category) === "/categories/" + segment);
   if (!item) notFound();
-  const catalog = await translations([item]);
-  const category = catalog.translated(item, locale) ?? item;
-  if (catalog.translated(item, locale)) canonicalize(segment, category, locale);
+  const category = catalog.translated(item, locale);
+  if (!category) notFound();
+  canonicalize(segment, category, locale);
   return { category, name: item.name, paths: itemPaths(item, catalog) };
 });

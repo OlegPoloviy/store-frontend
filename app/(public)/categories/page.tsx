@@ -15,7 +15,7 @@ export default async function CatalogPage() {
   const { t, locale } = await getServerTranslation();
   const items = await categoryApiServer.getAll();
   const catalog = await translations(items, locale);
-  const categories = items.map(item => catalog.translated(item, locale) ?? item);
+  const categories = items.flatMap(item => catalog.translated(item, locale) ?? []);
 
   return (
     <div className="min-h-screen bg-[#d9d6d1] px-4 py-32 sm:px-6 lg:px-8">

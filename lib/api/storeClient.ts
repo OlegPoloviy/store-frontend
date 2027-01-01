@@ -8,6 +8,7 @@ let sessionRequest: Promise<void> | null = null;
 let guestSessionReady = false;
 
 storeClient.interceptors.request.use(async (config) => {
+  config.headers["X-Store-Market"] = window.location.pathname.split("/")[1];
   const session = await getBrowserSession();
   if (session?.access_token) {
     config.headers.Authorization = `Bearer ${session.access_token}`;

@@ -28,8 +28,7 @@ export function ProductActions({
   const handleAddToCart = async () => {
     try {
       const body = { productId, quantity: 1 };
-      const result = await cartApi.addToCart(body);
-      console.log(result);
+      await cartApi.addToCart(body);
       window.dispatchEvent(new Event("cart:updated"));
       toast.success(t("Added to cart"));
     } catch (error) {
@@ -61,8 +60,8 @@ export function ProductActions({
       console.error("Error toggling favorite:", error);
       toast.error(
         previousState
-          ? "Failed to remove from favorites"
-          : "Failed to add to favorites"
+          ? t("Failed to remove from favorites")
+          : t("Failed to add to favorites")
       );
     } finally {
       setIsLoading(false);

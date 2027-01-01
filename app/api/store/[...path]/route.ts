@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { isLocale, currencies } from "@/lib/i18n/config";
+import { translations, withCategories } from "@/lib/i18n/catalog";
+import type { Product } from "@/types/product.type";
+
+type Line = { product: Product; quantity: number; priceSnapshot: string; currencySnapshot: string };
+
 const COOKIE_NAME = "guest_cart_token";
 const allowedRoutes: Record<string, RegExp[]> = {
   GET: [/^cart$/, /^checkout\/quote$/, /^checkout\/orders\/[^/]+$/],
@@ -26,9 +32,12 @@ async function handler(request: NextRequest, context: { params: Promise<{ path: 
     return NextResponse.json({ ok: true });
   }
 
+  const requested = request.headers.get("x-store-market");
+  const market = isLocale(requested) ? requested : "en";
   const base = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_DEPLOY_URL ?? "http://127.0.0.1:3001";
   const url = new URL(`${base.replace(/\/$/, "")}/${route}`);
   if (route === "checkout/quote") {
+    url.searchParams.set("market", market);
     url.searchParams.set("country", request.nextUrl.searchParams.get("country") ?? "");
   }
 
@@ -44,16 +53,33 @@ async function handler(request: NextRequest, context: { params: Promise<{ path: 
   if (idempotencyKey && route === "checkout") headers.set("Idempotency-Key", idempotencyKey);
 
   try {
+    const body = request.method === "GET" ? undefined : await request.text();
     const upstream = await fetch(url, {
       method: request.method,
       headers,
-      body: request.method === "GET" ? undefined : await request.text() || undefined,
+      body: route === "checkout" ? JSON.stringify({ ...JSON.parse(body || "{}"), market }) : body || undefined,
       cache: "no-store",
     });
     const raw = await upstream.text();
     let payload: unknown;
     try { payload = raw ? JSON.parse(raw) : null; } catch { payload = { message: "Invalid API response" }; }
 
+    if (upstream.ok && route === "checkout/quote" && (payload as {currency?: string})?.currency !== currencies[market]) {
+      return NextResponse.json({ message: "Market unavailable" }, { status: 503 });
+    }
+    if (upstream.ok && route.startsWith("cart") && payload && typeof payload === "object" &&
+        "items" in payload && Array.isArray(payload.items)) {
+      const lines: Line[] = payload.items;
+      const catalog = await translations(withCategories(lines.map(line => line.product)), market);
+      let minor = 0;
+      for (const line of lines) {
+        line.product = catalog.product(line.product, market);
+        line.priceSnapshot = line.product.price;
+        line.currencySnapshot = line.product.currency;
+        minor += Math.round(Number(line.product.price) * 100) * line.quantity;
+      }
+      return NextResponse.json({ ...payload, total: minor / 100, shippingPrice: 0, generalPrice: minor / 100 });
+    }
     if (route === "cart/session" && upstream.ok) {
       const token = (payload as { cartToken?: unknown })?.cartToken;
       if (typeof token !== "string" || !token) {
