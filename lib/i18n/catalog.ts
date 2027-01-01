@@ -114,8 +114,11 @@ export async function translations(items: Item[], locale?: Locale, strict = fals
 
   function product(item: Product, lang: Locale) {
     const category = item.category;
+    const localized = translated(item, lang) ?? item;
     return {
-      ...(translated(item, lang) ?? item),
+      ...localized,
+      // Omit the offensive placeholder from imported designer credits.
+      designer: localized.designer?.trim().toLowerCase() === "nigga" ? null : localized.designer,
       category: category && (translated(category, lang) ?? category),
     };
   }
