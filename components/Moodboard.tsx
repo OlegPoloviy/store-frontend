@@ -25,7 +25,6 @@ const SCENES: { id: Scene; label: string; swatch: string; image?: string }[] = [
 ];
 const SCENE_SOURCES: Partial<Record<Scene, { url: string; author: string }>> = {
   kitchen: { url: "https://unsplash.com/photos/an-empty-kitchen-with-white-cabinets-and-wood-floors-t0tpZNlkaOU", author: "Alex Tyson" },
-  bathroom: { url: "https://unsplash.com/photos/white-empty-bathroom-LGJ6MkX-la4", author: "Christa Grover" },
   living: { url: "https://unsplash.com/photos/an-empty-room-with-wooden-floors-and-large-windows-1YWEopougis", author: "Lisa Anna" },
 };
 
@@ -131,11 +130,15 @@ export function Moodboard({ products, loading = false }: MoodboardProps) {
   }, [expanded]);
 
   const selected = boardItems.find((item) => item.uniqueId === selectedId);
-  const wideRatio = scene === "bathroom" ? 2 / 3 : scene === "kitchen" || scene === "living" ? 1600 / 1067 : scene === "custom" && customBackgroundRatio ? customBackgroundRatio : 16 / 9;
+  const wideRatio = scene === "bathroom" ? 3 / 2 : scene === "kitchen" || scene === "living" ? 1600 / 1067 : scene === "custom" && customBackgroundRatio ? customBackgroundRatio : 16 / 9;
   const wideCanvasMaxWidth = `min(1200px, calc((100dvh - 320px) * ${Math.min(wideRatio, 3)}))`;
   const wideLayoutStyle = expanded ? { maxWidth: `calc(${wideCanvasMaxWidth} + 224px)` } : undefined;
   const bounds = () => canvasRef.current?.getBoundingClientRect();
   const nextZ = () => Math.max(0, ...boardItems.map((item) => item.z || 0)) + 1;
+
+  const floorView = !expanded && (scene === "bathroom" || scene === "living" || scene === "kitchen");
+  const placementY = (height: number, offset: number) =>
+    clamp(height * (floorView ? 0.66 : 0.5) - CARD_HEIGHT / 2 + offset, 0, height - CARD_HEIGHT);
 
   const addProduct = (product: Product, position?: { x: number; y: number }) => {
     const rect = bounds();
@@ -145,7 +148,7 @@ export function Moodboard({ products, loading = false }: MoodboardProps) {
       imageUrl: product.images?.[0]?.url ? getImageProxyUrl(product.images[0].url) : "",
       price: `${product.price} ${product.currency}`,
       x: clamp(position?.x ?? ((rect?.width || 800) - CARD_WIDTH) / 2 + offset, 0, (rect?.width || 800) - CARD_WIDTH),
-      y: clamp(position?.y ?? ((rect?.height || 620) - CARD_HEIGHT) / 2 + offset, 0, (rect?.height || 620) - CARD_HEIGHT),
+      y: position ? clamp(position.y, 0, (rect?.height || 620) - CARD_HEIGHT) : placementY(rect?.height || 620, offset),
       scale: 1.15, rotation: 0, z: nextZ(),
     };
     setBoardItems((items) => [...items, item]);
@@ -186,7 +189,7 @@ export function Moodboard({ products, loading = false }: MoodboardProps) {
         const item: BoardItem = {
           uniqueId: crypto.randomUUID(), title: file.name.replace(/\.[^.]+$/, ""), imageUrl, isUpload: true,
           x: clamp(((rect?.width || 800) - CARD_WIDTH) / 2 + (boardItems.length + index) * 18, 0, (rect?.width || 800) - CARD_WIDTH),
-          y: clamp(((rect?.height || 620) - CARD_HEIGHT) / 2 + (boardItems.length + index) * 18, 0, (rect?.height || 620) - CARD_HEIGHT),
+          y: placementY(rect?.height || 620, (boardItems.length + index) * 18),
           scale: 1.15, rotation: 0, z: Date.now(),
         };
         setBoardItems((items) => [...items, item]);
