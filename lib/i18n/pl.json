@@ -784,5 +784,19 @@
   "Unable to process the order. Please try again.": "Nie udało się przetworzyć zamówienia. Spróbuj ponownie.",
   "PENDING": "Oczekuje",
   "PAID": "Opłacone",
-  "FAILED": "Niepowodzenie"
+  "FAILED": "Niepowodzenie",
+  "The name is too short!": "Imię jest za krótkie.",
+  "Last name is too short!": "Nazwisko jest za krótkie.",
+  "Invalid email address": "Nieprawidłowy adres e-mail.",
+  "The password must be longer!": "Hasło musi mieć co najmniej 6 znaków.",
+  "Passwords dont match!": "Hasła nie są identyczne.",
+  "Password is required": "Wpisz hasło.",
+  "Login failed": "Nie udało się zalogować.",
+  "Registration failed": "Nie udało się utworzyć konta.",
+  "Invalid login credentials": "Nieprawidłowy adres e-mail lub hasło.",
+  "Email not confirmed": "Potwierdź swój adres e-mail.",
+  "User already registered": "Konto już istnieje.",
+  "Invalid email!": "Nieprawidłowy adres e-mail.",
+  "First name must be at least 2 characters": "Imię jest za krótkie.",
+  "Last name must be at least 2 characters": "Nazwisko jest za krótkie."
 }

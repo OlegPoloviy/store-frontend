@@ -2,7 +2,7 @@
 import { localizePath } from "@/lib/i18n/config";
 import { useTranslation } from "react-i18next";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -86,18 +86,7 @@ export default function UserProfile() {
   const [isLoading, setIsLoading] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    const checkUser = async () => {
-      const user = await loadUserProfile();
-      if (!user) {
-        router.push(localizePath("/", i18n.language));
-      }
-    };
-
-    checkUser();
-  }, [router, i18n.language]);
-
-  const loadUserProfile = async () => {
+  const loadUserProfile = useCallback(async () => {
     try {
       const user = await getCurrentUser();
 
@@ -117,14 +106,23 @@ export default function UserProfile() {
 
       return user;
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to load profile";
-      toast.error(errorMessage);
+      toast.error(error instanceof Error && i18n.exists(error.message) ? t(error.message) : t("Failed to load profile"));
       console.error("Error loading profile:", error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [i18n, t]);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const user = await loadUserProfile();
+      if (!user) {
+        router.push(localizePath("/", i18n.language));
+      }
+    };
+
+    checkUser();
+  }, [router, i18n.language, loadUserProfile]);
 
   const handleSave = async () => {
     try {
@@ -143,9 +141,7 @@ export default function UserProfile() {
       toast.success(t("Profile updated successfully!"));
       setIsEditing(false);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to update profile";
-      toast.error(errorMessage);
+      toast.error(error instanceof Error && i18n.exists(error.message) ? t(error.message) : t("Failed to update profile"));
     } finally {
       setIsLoading(false);
     }

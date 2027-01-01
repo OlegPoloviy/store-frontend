@@ -23,3 +23,20 @@ The legacy storefront URL `/feeds/google-shopping.xml` serves the English USD fe
 The feeds read published English products and current, saved [Gemini translations](translations.md). Use **Product management → Translate catalog** after adding or editing products. The next scheduled fetch includes eligible translations. Stale or absent translations are skipped. Gemini copy uses structured title and description with AI attribution. The feed itself never calls Gemini.
 
 Run `node --test tests/*.mjs` with Node 24 for local checks.
+
+## Manual price updates
+
+The backend uses fixed direct currency pairs. An amount already in the target currency passes through without conversion. Each sale unit is rounded to the nearest whole unit, with halves rounded up, before multiplying by the quantity. The database keeps the original price. Orders already created keep their recorded currency and totals.
+
+To change rates, update the complete `MARKET_RATES_JSON` environment variable on the Render service `store-backend` and deploy once. Each value is a quoted decimal multiplier for one unit of the source currency. The initial values below are based on the [NBU snapshot for 1 January 2027](https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=20270101&json). No scheduled process changes them.
+
+```json
+{
+  "UAH": { "USD": "0.022044397416", "EUR": "0.020816116670", "PLN": "0.092472720547" },
+  "USD": { "EUR": "0.944281500509", "PLN": "4.194840022193" },
+  "EUR": { "USD": "1.059006238564", "PLN": "4.442361753283" },
+  "PLN": { "USD": "0.238388113661", "EUR": "0.225105485671" }
+}
+```
+
+The storefront, new quotes and all five uncached XML feeds read the same backend prices. After each change run `TEST_SITE_URL=https://www.karpatmaster.com node tests/market-live.mjs` and request a fresh fetch in Merchant Center if it should import the prices before its next scheduled fetch.

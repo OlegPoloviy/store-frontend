@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Heart, ShoppingCart, Sparkles } from "lucide-react";
 import Image from "next/image";
+import { cartApi } from "@/lib/api/cart.api";
 import { productsApi } from "@/lib/api/productApi";
 import { productDescriptionText } from "@/lib/util/productDescription";
 import { toast } from "sonner";
@@ -55,10 +56,22 @@ export function ProductCard({
     }
   };
 
-  const handleBuyClick = (e: React.MouseEvent) => {
+  const [adding, setAdding] = useState(false);
+  const soldOut = product.availability === "OUT_OF_STOCK";
+  const handleBuyClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // Логіка купівлі
+    if (adding || soldOut) return;
+    setAdding(true);
+    try {
+      await cartApi.addToCart({ productId: product.id, quantity: 1 });
+      window.dispatchEvent(new Event("cart:updated"));
+      toast.success(t("Added to cart"));
+    } catch {
+      toast.error(t("Failed to add to cart"));
+    } finally {
+      setAdding(false);
+    }
   };
 
   const isNewItem = true;
@@ -149,6 +162,8 @@ export function ProductCard({
             <div className="flex items-center gap-2">
               <Button
                 onClick={handleBuyClick}
+                disabled={adding || soldOut}
+                aria-label={soldOut ? t("Out of stock") : t("Add to Cart")}
                 variant="ghost"
                 size="icon"
                 className="h-12 w-12 rounded-full bg-[#f3eee7] text-stone-700 hover:bg-[#e6dccf]"

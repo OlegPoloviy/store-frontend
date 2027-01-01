@@ -66,16 +66,14 @@ export function LoginForm() {
         : false;
 
       if (isAdmin) {
-        toast.success(`Login successful! Welcome back, ${user.email}`);
+        toast.success(t("Login successful! Welcome back."));
         router.replace("/dashboard");
       } else {
         toast.success(t("Login successful! Welcome back."));
         router.replace(localizePath("/", i18n.language));
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Login failed";
-      toast.error(errorMessage);
+      toast.error(error instanceof Error && i18n.exists(error.message) ? t(error.message) : t("Login failed"));
     } finally {
       setIsLoading(false);
     }

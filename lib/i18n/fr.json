@@ -784,5 +784,19 @@
   "Unable to process the order. Please try again.": "Impossible de traiter la commande. Veuillez réessayer.",
   "PENDING": "En attente",
   "PAID": "Payée",
-  "FAILED": "Échec"
+  "FAILED": "Échec",
+  "The name is too short!": "Le prénom est trop court.",
+  "Last name is too short!": "Le nom est trop court.",
+  "Invalid email address": "Adresse e-mail incorrecte.",
+  "The password must be longer!": "Le mot de passe doit contenir au moins 6 caractères.",
+  "Passwords dont match!": "Les mots de passe ne correspondent pas.",
+  "Password is required": "Saisissez votre mot de passe.",
+  "Login failed": "Échec de la connexion.",
+  "Registration failed": "Impossible de créer le compte.",
+  "Invalid login credentials": "Adresse e-mail ou mot de passe incorrect.",
+  "Email not confirmed": "Confirmez votre adresse e-mail.",
+  "User already registered": "Ce compte existe déjà.",
+  "Invalid email!": "Adresse e-mail incorrecte.",
+  "First name must be at least 2 characters": "Le prénom est trop court.",
+  "Last name must be at least 2 characters": "Le nom est trop court."
 }

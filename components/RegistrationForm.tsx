@@ -31,7 +31,6 @@ import { registrationSchema } from "@/schemas/registration.schema";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { getDefaultCountry } from "@/lib/util/getDefaultLanguage";
 import { registerUser } from "@/lib/auth";
 
 type RegistrationFormData = z.infer<typeof registrationSchema>;
@@ -51,16 +50,13 @@ export function RegistrationForm() {
 
   const onSubmit = async (data: RegistrationFormData) => {
     try {
-      console.log(data);
       setIsLoading(true);
       await registerUser(data);
 
       toast.success(t("Account created! Check your email to confirm."));
       router.push(localizePath("/", i18n.language));
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Registration failed";
-      toast.error(errorMessage);
+      toast.error(error instanceof Error && i18n.exists(error.message) ? t(error.message) : t("Registration failed"));
     } finally {
       setIsLoading(false);
     }
@@ -162,7 +158,6 @@ export function RegistrationForm() {
                       <FormLabel className="text-sm font-medium text-gray-700">{t("Phone Number")}</FormLabel>
                       <FormControl>
                         <PhoneInput
-                          defaultCountry={getDefaultCountry()}
                           value={field.value}
                           onChange={field.onChange}
                           className="w-full"

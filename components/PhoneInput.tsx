@@ -1,6 +1,8 @@
 "use client";
 
-import { PhoneInput as PhoneInputLib } from "react-international-phone";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { defaultCountries, type CountryData, PhoneInput as PhoneInputLib } from "react-international-phone";
 import "react-international-phone/style.css";
 import { cn } from "@/lib/utils";
 
@@ -15,11 +17,23 @@ export function PhoneInput({
   value,
   onChange,
   className,
-  defaultCountry = "ua",
+  defaultCountry,
 }: PhoneInputProps) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const countries = useMemo(() => {
+    const names = new Intl.DisplayNames([language], { type: "region" });
+    return defaultCountries.map(country => {
+      const localized: CountryData = [...country];
+      localized[0] = names.of(country[1].toUpperCase()) ?? country[0];
+      return localized;
+    });
+  }, [language]);
+
   return (
     <PhoneInputLib
-      defaultCountry={defaultCountry}
+      countries={countries}
+      defaultCountry={defaultCountry ?? (language === "en" ? "us" : language)}
       value={value || ""}
       onChange={(phone) => onChange?.(phone)}
       inputClassName={cn(
