@@ -21,6 +21,7 @@ export async function FooterSection() {
         ["/privacy", t("Privacy Policy")],
         ["/terms", t("Terms of Service")],
         ["/returns", t("Return & Refund Policy")],
+        ["/shipping-payment", "Shipping & Payment"],
       ],
     },
   ];
@@ -31,7 +32,7 @@ export async function FooterSection() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-10 md:grid-cols-[1.5fr_0.8fr_1fr] md:gap-10">
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="text-2xl font-semibold tracking-tight text-foreground">Karpat Master</Link>
-            <p className="mt-2">{t("Lviv Oblast, Ukraine")}</p>
+            <p className="mt-2">115 Tsentralna St., Yasenytsia, Sambir Raion, Lviv Oblast, 82523, Ukraine</p>
             <div className="mt-6 grid justify-items-start gap-3">
               <a href="mailto:yevchakmiha@gmail.com" className="flex items-center gap-3 hover:text-foreground">
                 <Mail size={16} aria-hidden /> yevchakmiha@gmail.com

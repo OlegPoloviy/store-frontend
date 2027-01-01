@@ -17,9 +17,14 @@ function plainText(node: DescriptionNode): string {
   return blockTags.has(node.name) ? `\n${text}\n` : text;
 }
 
+// Imported descriptions may still contain the former domestic shipping notice.
+function storefrontText(text: string) {
+  return text.replace(/\bDelivery\s+within\s+Ukraine\b/gi, "Worldwide shipping");
+}
+
 export function productDescriptionText(description?: string | null): string {
   if (!description) return "";
-  return parseDocument(description).children.map(plainText).join("").replace(/\s+/g, " ").trim();
+  return storefrontText(parseDocument(description).children.map(plainText).join("").replace(/\s+/g, " ").trim());
 }
 
 export function productDescriptionEditorText(description?: string | null): string {
@@ -29,7 +34,7 @@ export function productDescriptionEditorText(description?: string | null): strin
 }
 
 function renderNode(node: DescriptionNode, index: number): ReactNode {
-  if (node.type === "text") return node.data;
+  if (node.type === "text") return storefrontText(node.data);
   if (node.type !== "tag" || hiddenTags.has(node.name)) return null;
   if (node.name === "br") return <br key={index} />;
   const children = node.children.map(renderNode);
