@@ -75,7 +75,7 @@ export default async function AboutPage() {
             {[
               [t("Sole Proprietor (FOP)"), "Mykhailo Yevchak"],
               [t("Tax ID (IPN)"), "3246404978"],
-              [t("Location"), t("Carpathian Mountains, Lviv Oblast, Ukraine")],
+              [t("Location"), "115 Tsentralna St., Yasenytsia, Sambir Raion, Lviv Oblast, 82523, Ukraine"],
             ].map(([label, value]) => (
               <div key={label} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr]">
                 <dt className="text-muted-foreground">{label}</dt>
