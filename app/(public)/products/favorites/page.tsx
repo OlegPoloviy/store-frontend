@@ -11,9 +11,18 @@ import { Moodboard } from "@/components/Moodboard";
 import { CollectionsFilter } from "@/components/CollectionsFilter";
 import { CreateCollectionDialog } from "@/components/CreateCollectionDialog";
 import { toast } from "sonner";
+import { savedCardCopy } from "./localize";
+
+async function localizeCards(items: Product[], language: string) {
+  if (!items.length || language === "en") return items;
+  const copy = await savedCardCopy(items.map(item => item.id));
+  const byId = new Map(copy.map(item => [item.id, item]));
+  return items.map(item => ({ ...item, ...byId.get(item.id) }));
+}
 
 export default function FavoritesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
   const [products, setProducts] = useState<Product[]>([]);
   const [view, setView] = useState<"list" | "moodboard">("list");
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -23,23 +32,6 @@ export default function FavoritesPage() {
   const [loading, setLoading] = useState(true);
   const [collectionsLoading, setCollectionsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  // Завантаження улюблених продуктів
-  useEffect(() => {
-    async function getFavorite() {
-      try {
-        setLoading(true);
-        const favoriteProducts = await productsApi.getAllFavorites();
-        setProducts(favoriteProducts);
-      } catch (error) {
-        console.error("Error fetching favorite products:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getFavorite();
-  }, []);
 
   // Завантаження колекцій
   useEffect(() => {
@@ -58,33 +50,28 @@ export default function FavoritesPage() {
     getCollections();
   }, []);
 
-  // Обробник зміни колекції
-  const handleCollectionChange = async (collectionId: string | null) => {
-    setSelectedCollectionId(collectionId);
-
-    // Завантажити продукти для вибраної колекції
-    try {
+  useEffect(() => {
+    let active = true;
+    async function loadCards() {
       setLoading(true);
-
-      if (collectionId === null) {
-        // Якщо вибрано "All saved", завантажити всі улюблені
-        const favoriteProducts = await productsApi.getAllFavorites();
-        setProducts(favoriteProducts);
-      } else {
-        // Завантажити продукти конкретної колекції
-        const collectionProducts = await collectionApi.getItemsByCollection(
-          collectionId
-        );
-        setProducts(collectionProducts);
+      try {
+        const items = selectedCollectionId === null
+          ? await productsApi.getAllFavorites()
+          : await collectionApi.getItemsByCollection(selectedCollectionId);
+        const cards = await localizeCards(items, language);
+        if (active) setProducts(cards);
+      } catch (error) {
+        if (!active) return;
+        console.error("Error fetching saved products:", error);
+        toast.error(t("Failed to load products"));
+        setProducts([]);
+      } finally {
+        if (active) setLoading(false);
       }
-    } catch (error) {
-      console.error("Error fetching products for collection:", error);
-      toast.error(t("Failed to load products"));
-      setProducts([]);
-    } finally {
-      setLoading(false);
     }
-  };
+    loadCards();
+    return () => { active = false; };
+  }, [selectedCollectionId, language, t]);
 
   // Обробник відкриття діалогу створення колекції
   const handleCreateCollection = () => {
@@ -96,7 +83,7 @@ export default function FavoritesPage() {
     // Додати нову колекцію до списку
     setCollections((prev) => [...prev, newCollection]);
     // Автоматично вибрати нову колекцію та завантажити її продукти
-    await handleCollectionChange(newCollection.id);
+    setSelectedCollectionId(newCollection.id);
   };
 
   return (
@@ -113,7 +100,7 @@ export default function FavoritesPage() {
           <CollectionsFilter
             collections={collections}
             selectedCollectionId={selectedCollectionId}
-            onCollectionChange={handleCollectionChange}
+            onCollectionChange={setSelectedCollectionId}
             onCreateCollection={handleCreateCollection}
             loading={collectionsLoading}
           />

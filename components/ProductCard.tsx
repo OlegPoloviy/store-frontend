@@ -94,7 +94,7 @@ export function ProductCard({
                 isLoading ? "opacity-50 cursor-not-allowed" : ""
               }`}
               aria-label={
-                isFavorite ? "Remove from favorites" : "Add to favorites"
+                isFavorite ? t("Remove from favorites") : t("Add to favorites")
               }
             >
               <Heart
@@ -117,7 +117,7 @@ export function ProductCard({
           >
             <div className="flex items-start justify-between gap-3">
               <p className="min-w-0 [overflow-wrap:anywhere] text-[11px] font-medium uppercase tracking-[0.24em] text-stone-400">
-                {product.category?.name ||t("Uncategorized")}
+                {product.category?.name || t("Uncategorized")}
               </p>
               <div className="rounded-full bg-[#f3eee7] px-3 py-1.5 text-sm font-medium text-stone-700">
                 {product.currency}
@@ -160,7 +160,7 @@ export function ProductCard({
                 size="icon"
                 className="h-12 w-12 rounded-full bg-stone-950 text-white hover:bg-stone-800"
               >
-                <Link href={catalogPath(product)}>
+                <Link href={catalogPath(product)} aria-label={t("Product Details")}>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
